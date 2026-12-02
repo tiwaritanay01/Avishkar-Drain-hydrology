@@ -59,6 +59,14 @@ def _parse_rpt_depths(rpt_path):
 
 
 @st.cache_data
+def load_real_data():
+    if os.path.exists("data/mumbai_real_data.json"):
+        with open("data/mumbai_real_data.json") as f:
+            return json.load(f)
+    return None
+
+
+@st.cache_data
 def load_simulations():
     try:
         from run_optimization import run_scenario
@@ -108,13 +116,28 @@ def compute_emergency_route(ratios):
 
 st.title("Sion-Chunabhatti Micro-Drainage & Emergency Routing (Aavishkar 2026)")
 
+real_data = load_real_data()
+
 with st.sidebar:
     st.header("Simulation Controls")
     mode = st.radio(
         "Drainage Mode",
         ["Baseline (Static Drains)", "Optimized (Active Micro-Routing)"]
     )
-    rain_scale = st.slider("Cloudburst Intensity Scale", 0.6, 1.4, 1.0, 0.1)
+    storm_options = ["IMD/BMC July 2024 Cloudburst Analog (105 mm/h peak)"]
+    if real_data and real_data.get("top_real_4h_storms"):
+        for sw in real_data["top_real_4h_storms"][:10]:
+            storm_options.append(f"ERA5 Real: {sw['start_time']} ({sw['total_4h_mm']} mm / 4h)")
+    selected_storm = st.selectbox("Storm Event (Real Mumbai Data)", storm_options)
+
+    if selected_storm.startswith("ERA5 Real:") and real_data:
+        idx = storm_options.index(selected_storm) - 1
+        sw_sel = real_data["top_real_4h_storms"][idx]
+        rain_scale = round(max(0.35, min(1.2, sw_sel["peak_1h_mm"] / 55.0)), 2)
+        st.caption(f"Hourly ERA5-Land (mm): {sw_sel['hourly_mm']}")
+    else:
+        rain_scale = st.slider("Cloudburst Intensity Scale", 0.6, 1.4, 1.0, 0.1)
+
     show_evac = st.checkbox("Overlay Safe Emergency Route (J1 -> J8)", value=True)
     if os.path.exists("outputs/metrics.json"):
         with open("outputs/metrics.json") as f:
@@ -124,6 +147,15 @@ with st.sidebar:
                   f"-{round(m['baseline_flood_volume_m3'] - m['optimized_flood_volume_m3'], 1)} m³")
         st.metric("Peak Outfall (CMS)", f"{m['optimized_peak_outfall_cms']}",
                   f"{round(m['optimized_peak_outfall_cms'] - m['baseline_peak_outfall_cms'], 3)} vs Baseline")
+    if real_data:
+        st.subheader("Verified External Data")
+        st.caption(
+            f"• Elevation: {real_data['sources']['elevation']}\n"
+            f"• Rainfall: {real_data['sources']['rainfall']}\n"
+            f"• Marine MSL: {real_data['tide_msl_range'].get('min_msl_m', '?')} to "
+            f"{real_data['tide_msl_range'].get('max_msl_m', '?')} m\n"
+            "• IMD/BMC (Jul 8, 2024): Santacruz 268 mm/24h; Sion 42 mm spell"
+        )
 
 base_res, opt_res = load_simulations()
 active = opt_res if "Optimized" in mode else base_res
@@ -142,12 +174,14 @@ surcharged_count = sum(1 for r in ratios.values() if r >= 0.98)
 c4.metric("Surcharged Junctions", f"{surcharged_count} / {len(ratios)}")
 
 # Build PyDeck layers (plain Python dicts — avoids pandas DLLs)
+elev_map = real_data.get("elevations_m_asl", {}) if real_data else {}
 node_rows = [
     {
         "name": nid,
         "lon": GEO_COORDS[nid][0],
         "lat": GEO_COORDS[nid][1],
         "elevation": max(15.0, ratios[nid] * 220.0),
+        "dem_m": elev_map.get(nid, "N/A"),
         "ratio_pct": round(ratios[nid] * 100, 1),
         "color": get_surcharge_color(ratios[nid])
     }
@@ -217,7 +251,7 @@ view_state = pdk.ViewState(
 deck = pdk.Deck(
     layers=layers,
     initial_view_state=view_state,
-    tooltip={"text": "{name}\nSurcharge: {ratio_pct}%"}
+    tooltip={"text": "{name}\nDEM: {dem_m} m ASL\nSurcharge: {ratio_pct}%"}
 )
 components.html(deck.to_html(as_string=True), height=520)
 
@@ -237,9 +271,9 @@ with col_left:
 
 with col_right:
     st.subheader("Node Surcharge Status")
-    md_lines = ["| Node | Max Depth (%) | Status |", "| :--- | :---: | :--- |"]
+    md_lines = ["| Node | DEM (m ASL) | Max Depth (%) | Status |", "| :--- | :---: | :---: | :--- |"]
     for row in node_rows:
         pct = row["ratio_pct"]
         status = "Surcharged" if pct >= 98 else ("Near Capacity" if pct >= 75 else "Safe")
-        md_lines.append(f"| **{row['name']}** | {pct}% | {status} |")
+        md_lines.append(f"| **{row['name']}** | {row['dem_m']} | {pct}% | {status} |")
     st.markdown("\n".join(md_lines))
