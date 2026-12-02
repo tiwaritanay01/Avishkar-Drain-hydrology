@@ -1,0 +1,11 @@
+{
+  "n_storms": 100,
+  "train_storms": 80,
+  "val_storms": 20,
+  "val_rmse_ratio": 0.1368,
+  "val_mae_ratio": 0.0967,
+  "val_r2": 0.8999,
+  "swmm_avg_ms": 87.79,
+  "stgnn_avg_ms": 1.172,
+  "speedup_x": 74.9
+}

@@ -1,0 +1,10 @@
+{
+  "baseline_flood_volume_m3": 3121.48,
+  "optimized_flood_volume_m3": 1762.43,
+  "flood_volume_reduction_pct": 43.5,
+  "baseline_max_flood_duration_min": 51.0,
+  "optimized_max_flood_duration_min": 34.0,
+  "duration_saved_min": 17.0,
+  "baseline_peak_outfall_cms": 2.294,
+  "optimized_peak_outfall_cms": 2.198
+}
