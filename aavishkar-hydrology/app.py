@@ -251,3 +251,40 @@ if os.path.exists("outputs/historical_validation_metrics.json") and os.path.exis
         )
     st.markdown("\n".join(h_lines))
     st.caption("Note: Simulated flood volumes are SWMM outputs under uncalibrated hypothetical geometry — not observed street flood volumes.")
+
+st.divider()
+st.subheader("Hardware-in-the-Loop Demonstration (Simulated ESP32 / Wokwi RFC2217)")
+hil_path = "outputs/hil_state.json"
+if os.path.exists(hil_path):
+    try:
+        with open(hil_path) as f:
+            hil = json.load(f)
+        tel = hil.get("latest_telemetry") or {}
+        req = hil.get("requested_command") or {}
+        ack = hil.get("acknowledged_state") or {}
+
+        h1, h2, h3, h4 = st.columns(4)
+        h1.metric("Device / Connection", f"{hil.get('device_id', 'unknown')}", "Connected" if hil.get("connected") else "Disconnected")
+        h2.metric("Water Level (HC-SR04)", f"{tel.get('water_level_cm', 0.0)} cm", f"Status: {tel.get('sensor_status', 'N/A')}")
+        h3.metric("Gate (Req / Ack)", f"{req.get('gate_position', 0)}° / {ack.get('actual_gate_position', 0)}°",
+                  "Ack Confirmed" if hil.get("ack_confirmed") else "Unconfirmed")
+        h4.metric("Pump (Req / Ack)", f"{req.get('pump_status', 'off')} / {ack.get('pump_status', 'off')}",
+                  f"Warn: {req.get('warning_level', 'normal')}")
+
+        st.caption(
+            f"**Controller Mode:** `{hil.get('controller_mode', 'N/A')}` | "
+            f"**Rainfall Input:** `{tel.get('rainfall_mm_h', 0.0)} mm/h` | "
+            f"**Last Ack:** `{hil.get('last_ack_utc', 'N/A')}` | "
+            f"**Active Faults:** `{hil.get('active_faults') or 'None'}`"
+        )
+        if req.get("reason"):
+            st.write(f"**Latest Command Reason:** {req['reason']}")
+        if hil.get("timeline"):
+            with st.expander("Communication Timeline (Telemetry -> Decision -> Command -> Ack)"):
+                for ev in hil["timeline"]:
+                    st.text(f"[{ev['wall_utc']}] {ev['stage']}: {ev['detail']}")
+        st.caption("Provenance: Simulated ESP32 HIL telemetry/acknowledgements only — distinct from SWMM hydraulic runs and historical observations.")
+    except Exception as exc:
+        st.error(f"Failed to read HIL state ({hil_path}): {exc}")
+else:
+    st.info("No live HIL state file (`outputs/hil_state.json`) found yet. Start Wokwi simulator + `scripts/hardware_gateway.py` or run `tests/test_hardware_integration.py`.")
