@@ -1,0 +1,38 @@
+[
+  {
+    "scenario": "gravity_mpc",
+    "model_variant": "gravity",
+    "controller": "MPC-SWMM",
+    "total_flood_vol_12h_m3": 1833.33,
+    "max_flood_depth_m": 3.034,
+    "max_flood_duration_min": 33.0,
+    "det_max_vol_m3": 1913.61,
+    "det_final_vol_12h_m3": 164.29,
+    "reverse_flow_vol_m3": 0.0,
+    "peak_outfall_cms": 2.2973,
+    "total_outfall_vol_12h_m3": 17724.63,
+    "actuator_switches": 9,
+    "c8_cap_violations": 4,
+    "ctrl_compute_ms_total": 481.32,
+    "runoff_continuity_err_pct": -0.029,
+    "routing_continuity_err_pct": -0.108
+  },
+  {
+    "scenario": "pumped_mpc",
+    "model_variant": "pumped",
+    "controller": "MPC-SWMM",
+    "total_flood_vol_12h_m3": 1715.15,
+    "max_flood_depth_m": 3.039,
+    "max_flood_duration_min": 30.0,
+    "det_max_vol_m3": 2079.89,
+    "det_final_vol_12h_m3": 179.36,
+    "reverse_flow_vol_m3": 0.0,
+    "peak_outfall_cms": 2.3475,
+    "total_outfall_vol_12h_m3": 17715.23,
+    "actuator_switches": 12,
+    "c8_cap_violations": 15,
+    "ctrl_compute_ms_total": 321.68,
+    "runoff_continuity_err_pct": -0.029,
+    "routing_continuity_err_pct": -0.107
+  }
+]

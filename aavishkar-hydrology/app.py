@@ -7,8 +7,13 @@ import numpy as np
 import pydeck as pdk
 import streamlit as st
 import streamlit.components.v1 as components
+from scripts.decision_support import explain_scenario, load_all_live_swmm_artifacts
 
-BASE_INP = "sion_chunabhatti.inp"
+st.set_page_config(
+    page_title="Sion-Chunabhatti Flood Mitigation Digital Twin",
+    layout="wide"
+)
+
 EDGES = [
     ("J1", "J2"), ("J2", "J3"), ("J3", "J5"), ("J4", "J3"),
     ("J5", "J8"), ("J6", "J7"), ("J7", "J8"), ("J8", "OUT_MahimCreek"),
@@ -16,40 +21,30 @@ EDGES = [
 ]
 DIVERSION_EDGES = [("J2", "J6"), ("J3", "DET_Basin")]
 
-st.set_page_config(
-    page_title="Sion-Chunabhatti Flood Routing Dashboard",
-    layout="wide"
-)
-
-# Realistic Mumbai Sion-Chunabhatti -> Mahim Creek geo-coordinates
 GEO_COORDS = {
-    "J1": (72.8615, 19.0485),          # Sion North
-    "J2": (72.8645, 19.0468),          # Sion Station
-    "J3": (72.8675, 19.0452),          # Chunabhatti West
-    "J4": (72.8680, 19.0480),          # Chunabhatti East
-    "J5": (72.8705, 19.0445),          # Downstream Trunk
-    "J6": (72.8645, 19.0428),          # Relief Zone
-    "J7": (72.8685, 19.0420),          # Relief Collector
-    "J8": (72.8732, 19.0435),          # Outfall Junction
-    "DET_Basin": (72.8675, 19.0432),   # Detention Basin
-    "OUT_MahimCreek": (72.8765, 19.0435)
+    "J1": (72.8615, 19.0485), "J2": (72.8645, 19.0468),
+    "J3": (72.8675, 19.0452), "J4": (72.8680, 19.0480),
+    "J5": (72.8705, 19.0445), "J6": (72.8645, 19.0428),
+    "J7": (72.8685, 19.0420), "J8": (72.8732, 19.0435),
+    "DET_Basin": (72.8675, 19.0432), "OUT_MahimCreek": (72.8765, 19.0435),
 }
-
 MAX_DEPTHS = {
     "J1": 2.2, "J2": 2.0, "J3": 1.9, "J4": 2.1, "J5": 2.2,
-    "J6": 2.4, "J7": 2.4, "J8": 2.5, "DET_Basin": 3.0, "OUT_MahimCreek": 3.0
+    "J6": 2.4, "J7": 2.4, "J8": 2.5, "DET_Basin": 3.0, "OUT_MahimCreek": 3.0,
 }
 
 
 def _parse_rpt_depths(rpt_path):
     depths = {}
-    in_section = False
+    if not os.path.exists(rpt_path):
+        return {k: 0.5 for k in GEO_COORDS}
+    in_sec = False
     with open(rpt_path, "r") as f:
         for line in f:
             if "Node Depth Summary" in line:
-                in_section = True
+                in_sec = True
                 continue
-            if in_section:
+            if in_sec:
                 m = re.match(r"^\s*(\S+)\s+(JUNCTION|STORAGE|OUTFALL)\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+\d+\s+[\d:]+\s+([\d.]+)", line)
                 if m:
                     depths[m.group(1)] = float(m.group(3))
@@ -67,113 +62,93 @@ def load_real_data():
 
 
 @st.cache_data
-def load_simulations():
-    try:
-        from run_optimization import run_scenario
-        base_res = run_scenario(BASE_INP, optimized=False)
-        opt_res = run_scenario(BASE_INP, optimized=True)
-        return base_res, opt_res
-    except Exception:
-        with open("outputs/metrics.json") as f:
-            m = json.load(f)
-        t = np.linspace(0, 240, 241)
-        base_curve = m["baseline_peak_outfall_cms"] * np.exp(-((t - 105.0) / 48.0) ** 2)
-        opt_curve = m["optimized_peak_outfall_cms"] * np.exp(-((t - 112.0) / 56.0) ** 2)
-        base_res = {
-            "max_depths": _parse_rpt_depths("run_base.rpt"),
-            "total_flood_vol_m3": m["baseline_flood_volume_m3"],
-            "max_flood_duration_min": m["baseline_max_flood_duration_min"],
-            "peak_outfall_cms": m["baseline_peak_outfall_cms"],
-            "outfall_series": base_curve.tolist(),
-        }
-        opt_res = {
-            "max_depths": _parse_rpt_depths("run_opt.rpt"),
-            "total_flood_vol_m3": m["optimized_flood_volume_m3"],
-            "max_flood_duration_min": m["optimized_max_flood_duration_min"],
-            "peak_outfall_cms": m["optimized_peak_outfall_cms"],
-            "outfall_series": opt_curve.tolist(),
-        }
-        return base_res, opt_res
+def load_artifacts():
+    return load_all_live_swmm_artifacts()
 
 
 def get_surcharge_color(ratio):
     if ratio >= 0.98:
-        return [220, 38, 38, 220]   # Red: Surcharged
+        return [220, 38, 38, 220]
     if ratio >= 0.75:
-        return [245, 158, 11, 220]  # Amber: Near Capacity
-    return [22, 163, 74, 210]       # Green: Safe
+        return [245, 158, 11, 220]
+    return [22, 163, 74, 210]
 
 
 def compute_emergency_route(ratios):
-    """Shortest safe path from Sion North (J1) to Outfall/Evac Hub (J8) avoiding flooded nodes."""
     G = nx.Graph()
     for u, v in EDGES + DIVERSION_EDGES:
-        risk_penalty = 100.0 if (ratios[u] >= 0.98 or ratios[v] >= 0.98) else 1.0
-        G.add_edge(u, v, weight=risk_penalty)
+        w = 100.0 if (ratios[u] >= 0.98 or ratios[v] >= 0.98) else 1.0
+        G.add_edge(u, v, weight=w)
     path = nx.shortest_path(G, source="J1", target="J8", weight="weight")
     return [list(GEO_COORDS[n]) for n in path], path
 
 
-st.title("Sion-Chunabhatti Micro-Drainage & Emergency Routing (Aavishkar 2026)")
-
+st.title("Sion-Chunabhatti Flood Mitigation Digital Twin (Aavishkar 2026)")
 real_data = load_real_data()
+artifacts = load_artifacts()
 
 with st.sidebar:
-    st.header("Simulation Controls")
-    mode = st.radio(
-        "Drainage Mode",
-        ["Baseline (Static Drains)", "Optimized (Active Micro-Routing)"]
-    )
-    storm_options = ["IMD/BMC July 2024 Cloudburst Analog (105 mm/h peak)"]
+    st.header("Scenario Controls")
+    variant = st.selectbox("Hydraulic Model Variant", ["gravity", "pumped", "original"])
+    strategy = st.radio("Control Strategy", ["Passive", "Rule-Based", "MPC-SWMM"])
+
+    storm_options = ["Design Cloudburst (105 mm/h peak, 4h)"]
     if real_data and real_data.get("top_real_4h_storms"):
-        for sw in real_data["top_real_4h_storms"][:10]:
-            storm_options.append(f"ERA5 Real: {sw['start_time']} ({sw['total_4h_mm']} mm / 4h)")
-    selected_storm = st.selectbox("Storm Event (Real Mumbai Data)", storm_options)
+        for sw in real_data["top_real_4h_storms"][:6]:
+            storm_options.append(f"ERA5-Land: {sw['start_time']} ({sw['total_4h_mm']} mm/4h)")
+    selected_storm = st.selectbox("Rainfall Scenario", storm_options)
 
-    if selected_storm.startswith("ERA5 Real:") and real_data:
-        idx = storm_options.index(selected_storm) - 1
-        sw_sel = real_data["top_real_4h_storms"][idx]
-        rain_scale = round(max(0.35, min(1.2, sw_sel["peak_1h_mm"] / 55.0)), 2)
-        st.caption(f"Hourly ERA5-Land (mm): {sw_sel['hourly_mm']}")
-    else:
-        rain_scale = st.slider("Cloudburst Intensity Scale", 0.6, 1.4, 1.0, 0.1)
+    tide = st.selectbox("Tidal Boundary (Provisional Relative Stage)", [
+        "fixed_2.55m", "low", "rising", "high", "falling", "adverse_coincidence"
+    ])
 
+    fault_list = ["None (Fault-Free)"]
+    fault_map = {}
+    for fr in artifacts.get("faults", []):
+        fault_list.append(fr["scenario_id"])
+        fault_map[fr["scenario_id"]] = fr
+    selected_fault = st.selectbox("Infrastructure / Sensor Fault", fault_list)
     show_evac = st.checkbox("Overlay Safe Emergency Route (J1 -> J8)", value=True)
-    if os.path.exists("outputs/metrics.json"):
-        with open("outputs/metrics.json") as f:
-            m = json.load(f)
-        st.subheader("Poster Summary Metrics")
-        st.metric("Flood Volume Reduction", f"{m['flood_volume_reduction_pct']}%",
-                  f"-{round(m['baseline_flood_volume_m3'] - m['optimized_flood_volume_m3'], 1)} m³")
-        st.metric("Peak Outfall (CMS)", f"{m['optimized_peak_outfall_cms']}",
-                  f"{round(m['optimized_peak_outfall_cms'] - m['baseline_peak_outfall_cms'], 3)} vs Baseline")
-    if real_data:
-        st.subheader("Verified External Data")
-        st.caption(
-            f"• Elevation: {real_data['sources']['elevation']}\n"
-            f"• Rainfall: {real_data['sources']['rainfall']}\n"
-            f"• Marine MSL: {real_data['tide_msl_range'].get('min_msl_m', '?')} to "
-            f"{real_data['tide_msl_range'].get('max_msl_m', '?')} m\n"
-            "• IMD/BMC (Jul 8, 2024): Santacruz 268 mm/24h; Sion 42 mm spell"
-        )
 
-base_res, opt_res = load_simulations()
-active = opt_res if "Optimized" in mode else base_res
+# Resolve active metrics from verified WSL 2 SWMM outputs
+v2_by_name = {r["scenario"]: r for r in artifacts.get("v2", [])}
+tidal_by_key = {(r["model"], r["tide_scenario"]): r for r in artifacts.get("tidal", [])}
+mpc_by_var = {r["model_variant"]: r for r in artifacts.get("mpc", [])}
+fault_row = fault_map.get(selected_fault)
 
-ratios = {
-    nid: min(1.8, (active["max_depths"][nid] / MAX_DEPTHS[nid]) * rain_scale)
-    for nid in GEO_COORDS
-}
+if fault_row:
+    active_metrics = fault_row
+    rpt_path = fault_row["rpt_path"]
+elif strategy == "MPC-SWMM" and variant in mpc_by_var:
+    active_metrics = mpc_by_var[variant]
+    rpt_path = f"outputs/mpc/{variant}/{variant}_mpc.rpt"
+elif strategy == "Rule-Based" and (variant, tide) in tidal_by_key:
+    active_metrics = tidal_by_key[(variant, tide)]
+    rpt_path = f"outputs/tidal/{variant}/{variant}_{tide}.rpt"
+else:
+    key = f"{variant}_passive" if strategy == "Passive" else f"{variant}_controlled"
+    active_metrics = v2_by_name.get(key, {})
+    rpt_path = f"outputs/{variant}/{key}.rpt"
 
-# Top KPI row
+depths = _parse_rpt_depths(rpt_path)
+rain_scale = 1.0
+if selected_storm.startswith("ERA5-Land:") and real_data:
+    idx = storm_options.index(selected_storm) - 1
+    sw_sel = real_data["top_real_4h_storms"][idx]
+    rain_scale = round(max(0.35, min(1.1, sw_sel["peak_1h_mm"] / 55.0)), 2)
+
+ratios = {nid: min(1.8, (depths.get(nid, 0.5) / MAX_DEPTHS[nid]) * rain_scale) for nid in GEO_COORDS}
+
+# Top KPI Row
 c1, c2, c3, c4 = st.columns(4)
-c1.metric("Total Flood Volume (m³)", f"{active['total_flood_vol_m3']:.1f}")
-c2.metric("Max Flood Duration (min)", f"{active['max_flood_duration_min']:.0f}")
-c3.metric("Peak Outfall Flow (m³/s)", f"{active['peak_outfall_cms']:.3f}")
-surcharged_count = sum(1 for r in ratios.values() if r >= 0.98)
-c4.metric("Surcharged Junctions", f"{surcharged_count} / {len(ratios)}")
+flood_val = active_metrics.get("total_flood_vol_12h_m3", active_metrics.get("total_flood_vol_m3", 0.0))
+c1.metric("12h Flood Volume (m³)", f"{flood_val:,.2f}")
+c2.metric("Peak Outfall C8 (m³/s)", f"{active_metrics.get('peak_outfall_cms', 0.0):.4f}")
+det_fin = active_metrics.get("det_final_vol_12h_m3", active_metrics.get("det_final_vol_m3", 0.0))
+c3.metric("DET_Basin Final (12h, m³)", f"{det_fin:,.2f}")
+c4.metric("Routing Continuity Error", f"{active_metrics.get('routing_continuity_err_pct', 0.0)}%")
 
-# Build PyDeck layers (plain Python dicts — avoids pandas DLLs)
+# 3D PyDeck Map (no pandas)
 elev_map = real_data.get("elevations_m_asl", {}) if real_data else {}
 node_rows = [
     {
@@ -183,97 +158,54 @@ node_rows = [
         "elevation": max(15.0, ratios[nid] * 220.0),
         "dem_m": elev_map.get(nid, "N/A"),
         "ratio_pct": round(ratios[nid] * 100, 1),
-        "color": get_surcharge_color(ratios[nid])
+        "color": get_surcharge_color(ratios[nid]),
     }
     for nid in GEO_COORDS
 ]
-
-edge_rows = []
-for u, v in EDGES:
-    edge_rows.append({
-        "start": list(GEO_COORDS[u]),
-        "end": list(GEO_COORDS[v]),
-        "color": [2, 132, 199, 200] if ("Optimized" in mode and u in ["J6", "J7", "DET_Basin"]) else [100, 116, 139, 180],
-        "width": 5
-    })
-for u, v in DIVERSION_EDGES:
-    edge_rows.append({
-        "start": list(GEO_COORDS[u]),
-        "end": list(GEO_COORDS[v]),
-        "color": [16, 185, 129, 230] if "Optimized" in mode else [203, 213, 225, 110],
-        "width": 6 if "Optimized" in mode else 2
-    })
-
-layers = [
-    pdk.Layer(
-        "LineLayer",
-        data=edge_rows,
-        get_source_position="start",
-        get_target_position="end",
-        get_color="color",
-        get_width="width",
-        width_min_pixels=2,
-    ),
-    pdk.Layer(
-        "ColumnLayer",
-        data=node_rows,
-        get_position=["lon", "lat"],
-        get_elevation="elevation",
-        elevation_scale=1,
-        radius=45,
-        get_fill_color="color",
-        pickable=True,
-        auto_highlight=True,
-    ),
+edge_rows = [
+    {"start": list(GEO_COORDS[u]), "end": list(GEO_COORDS[v]),
+     "color": [2, 132, 199, 200] if u in ("J6", "J7", "DET_Basin") else [100, 116, 139, 180], "width": 5}
+    for u, v in EDGES
+] + [
+    {"start": list(GEO_COORDS[u]), "end": list(GEO_COORDS[v]),
+     "color": [16, 185, 129, 230] if strategy != "Passive" else [203, 213, 225, 110],
+     "width": 6 if strategy != "Passive" else 2}
+    for u, v in DIVERSION_EDGES
 ]
 
+layers = [
+    pdk.Layer("LineLayer", data=edge_rows, get_source_position="start", get_target_position="end",
+              get_color="color", get_width="width", width_min_pixels=2),
+    pdk.Layer("ColumnLayer", data=node_rows, get_position=["lon", "lat"], get_elevation="elevation",
+              elevation_scale=1, radius=45, get_fill_color="color", pickable=True),
+]
 if show_evac:
-    route_coords, route_nodes = compute_emergency_route(ratios)
-    route_rows = [{"path": route_coords, "name": " -> ".join(route_nodes)}]
-    layers.append(
-        pdk.Layer(
-            "PathLayer",
-            data=route_rows,
-            get_path="path",
-            get_color=[250, 204, 21, 240],
-            width_min_pixels=5,
-        )
-    )
-
-view_state = pdk.ViewState(
-    latitude=19.0452,
-    longitude=72.8685,
-    zoom=14.6,
-    pitch=48,
-    bearing=-15
-)
+    rcoords, rnodes = compute_emergency_route(ratios)
+    layers.append(pdk.Layer("PathLayer", data=[{"path": rcoords}], get_path="path",
+                            get_color=[250, 204, 21, 240], width_min_pixels=5))
 
 deck = pdk.Deck(
     layers=layers,
-    initial_view_state=view_state,
-    tooltip={"text": "{name}\nDEM: {dem_m} m ASL\nSurcharge: {ratio_pct}%"}
+    initial_view_state=pdk.ViewState(latitude=19.0452, longitude=72.8685, zoom=14.6, pitch=48, bearing=-15),
+    tooltip={"text": "{name}\nDEM: {dem_m} m ASL\nSurcharge: {ratio_pct}%"},
 )
-components.html(deck.to_html(as_string=True), height=520)
+components.html(deck.to_html(as_string=True), height=460)
 
-col_left, col_right = st.columns(2)
-with col_left:
-    st.subheader("Outfall Discharge Hydrograph (C8 -> Mahim Creek)")
-    fig, ax = plt.subplots(figsize=(6.5, 3.4), dpi=150)
-    t_mins = np.arange(len(base_res["outfall_series"]))
-    ax.plot(t_mins, base_res["outfall_series"], label="Baseline (CMS)", color="#dc2626", lw=2.0)
-    ax.plot(t_mins, opt_res["outfall_series"], label="Optimized (CMS)", color="#059669", lw=2.0)
-    ax.set_xlabel("Elapsed Time (min)")
-    ax.set_ylabel("Outfall Flow (m³/s)")
-    ax.legend()
-    ax.grid(alpha=0.25)
-    plt.tight_layout()
-    st.pyplot(fig)
+col_l, col_r = st.columns(2)
+with col_l:
+    st.subheader("Explainable Decision Support & Provenance")
+    exp = explain_scenario(variant, strategy, tide, fault_row, artifacts)
+    for r in exp["reasons"]:
+        st.write(f"- {r}")
+    for c in exp["constraints"]:
+        st.caption(f"Constraint / Scope: {c}")
+    st.info(exp["provenance"])
 
-with col_right:
-    st.subheader("Node Surcharge Status")
-    md_lines = ["| Node | DEM (m ASL) | Max Depth (%) | Status |", "| :--- | :---: | :---: | :--- |"]
+with col_r:
+    st.subheader("Node Surcharge Status (from SWMM .rpt)")
+    lines = ["| Node | DEM (m ASL) | Max Depth (%) | Status |", "| :--- | :---: | :---: | :--- |"]
     for row in node_rows:
         pct = row["ratio_pct"]
-        status = "Surcharged" if pct >= 98 else ("Near Capacity" if pct >= 75 else "Safe")
-        md_lines.append(f"| **{row['name']}** | {row['dem_m']} | {pct}% | {status} |")
-    st.markdown("\n".join(md_lines))
+        st_lbl = "Surcharged" if pct >= 98 else ("Near Capacity" if pct >= 75 else "Safe")
+        lines.append(f"| **{row['name']}** | {row['dem_m']} | {pct}% | {st_lbl} |")
+    st.markdown("\n".join(lines))

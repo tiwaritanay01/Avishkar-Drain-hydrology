@@ -1,0 +1,3 @@
+scenario,model_variant,controller,total_flood_vol_12h_m3,max_flood_depth_m,max_flood_duration_min,det_max_vol_m3,det_final_vol_12h_m3,reverse_flow_vol_m3,peak_outfall_cms,total_outfall_vol_12h_m3,actuator_switches,c8_cap_violations,ctrl_compute_ms_total,runoff_continuity_err_pct,routing_continuity_err_pct
+gravity_mpc,gravity,MPC-SWMM,1833.33,3.034,33.0,1913.61,164.29,0.0,2.2973,17724.63,9,4,481.32,-0.029,-0.108
+pumped_mpc,pumped,MPC-SWMM,1715.15,3.039,30.0,2079.89,179.36,0.0,2.3475,17715.23,12,15,321.68,-0.029,-0.107
