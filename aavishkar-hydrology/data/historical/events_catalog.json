@@ -1,0 +1,57 @@
+{
+  "catalog_note": "Historical event catalog for Sion-Chunabhatti (19.0452N, 72.8675E). Official sub-daily IMD AWS / BMC AWS CSVs require portal registration/request (dsp.imdpune.gov.in); ERA5-Land hourly reanalysis is preserved separately and explicitly labeled as gridded_reanalysis.",
+  "events": [
+    {
+      "event_id": "MUM_2024_07_08",
+      "date_range_ist": "2024-07-07T00:00:00+05:30 to 2024-07-09T23:00:00+05:30",
+      "geographic_coverage": "Sion-Chunabhatti grid cell (19.0452N, 72.8675E, ~9 km ERA5-Land) + IMD Santacruz/Colaba/Sion reported totals",
+      "source_organisation": "Open-Meteo / Copernicus ERA5-Land + IMD/BMC July 8, 2024 Bulletins",
+      "source_url": "https://archive-api.open-meteo.com/v1/archive",
+      "raw_file": "data/historical/raw/MUM_2024_07_08_era5.json",
+      "data_resolution": "1 hour (ERA5-Land gridded); 24h & 3h reported totals (IMD Santacruz 268 mm/24h, >170 mm/3h; Sion 42 mm spell)",
+      "units": "mm/h",
+      "timestamp_convention": "Asia/Kolkata (IST, UTC+05:30)",
+      "observation_type": "gridded_reanalysis_with_reported_bulletin_totals",
+      "known_missing_data": [
+        "15-minute IMD/BMC AWS station CSV for Sion/Chunabhatti",
+        "Measured street flood-depth time series",
+        "Measured local Mahim Creek tide-gauge time series"
+      ],
+      "licensing_or_access_restrictions": "Open-Meteo CC BY 4.0; official IMD AWS requires dsp.imdpune.gov.in registration"
+    },
+    {
+      "event_id": "MUM_2020_07_04",
+      "date_range_ist": "2020-07-04T00:00:00+05:30 to 2020-07-04T23:00:00+05:30",
+      "geographic_coverage": "Sion-Chunabhatti grid cell (19.0452N, 72.8675E, ~9 km ERA5-Land)",
+      "source_organisation": "Open-Meteo / Copernicus ERA5-Land",
+      "source_url": "https://archive-api.open-meteo.com/v1/archive",
+      "raw_file": "data/historical/raw/MUM_2020_07_04_era5.json",
+      "data_resolution": "1 hour",
+      "units": "mm/h",
+      "timestamp_convention": "Asia/Kolkata (IST, UTC+05:30)",
+      "observation_type": "gridded_reanalysis",
+      "known_missing_data": [
+        "Sub-hourly 15-minute AWS station observations",
+        "Measured flood depth and tide-gauge records"
+      ],
+      "licensing_or_access_restrictions": "Open-Meteo CC BY 4.0"
+    },
+    {
+      "event_id": "MUM_2021_09_08",
+      "date_range_ist": "2021-09-08T00:00:00+05:30 to 2021-09-08T23:00:00+05:30",
+      "geographic_coverage": "Sion-Chunabhatti grid cell (19.0452N, 72.8675E, ~9 km ERA5-Land)",
+      "source_organisation": "Open-Meteo / Copernicus ERA5-Land",
+      "source_url": "https://archive-api.open-meteo.com/v1/archive",
+      "raw_file": "data/historical/raw/MUM_2021_09_08_era5.json",
+      "data_resolution": "1 hour",
+      "units": "mm/h",
+      "timestamp_convention": "Asia/Kolkata (IST, UTC+05:30)",
+      "observation_type": "gridded_reanalysis",
+      "known_missing_data": [
+        "Sub-hourly 15-minute AWS station observations",
+        "Measured flood depth and tide-gauge records"
+      ],
+      "licensing_or_access_restrictions": "Open-Meteo CC BY 4.0"
+    }
+  ]
+}

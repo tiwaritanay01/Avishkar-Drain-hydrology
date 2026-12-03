@@ -1,0 +1,35 @@
+{
+  "verdict": "PASS_WITH_LIMITATIONS",
+  "audit_timestamp": "2026-12-03T12:15:30+05:30",
+  "tests_executed": {
+    "wsl2_unittest_suite": {"total": 37, "passed": 37, "failed": 0, "blocked": 0},
+    "windows_apptest_combinations": {"total": 10, "passed": 10, "failed": 0, "blocked": 0},
+    "windows_native_pyswmm": {"status": "BLOCKED", "reason": "Windows Application Control blocks swmm_toolkit._solver.pyd and pandas._libs.*"}
+  },
+  "phase_results": {
+    "phase1_repository_audit": "PASSED",
+    "phase2_model_integrity": "PASSED",
+    "phase3_fault_scenarios": "PASSED_WITH_FINDINGS",
+    "phase4_mpc_swmm": "PASSED",
+    "phase5_dashboard_adversarial": "PASSED",
+    "phase6_scientific_integrity": "PASSED_WITH_LIMITATIONS",
+    "phase7_failure_injection": "PASSED"
+  },
+  "defects_found_and_fixed": [
+    {
+      "file": "app.py",
+      "defect": "Selecting original + MPC-SWMM silently displayed original_controlled (Rule-Based) metrics without warning; fault/ERA5 overrides lacked explicit UI disclosures.",
+      "fix": "Added explicit st.warning for original + MPC-SWMM, st.info for fault scenario fixed configuration, and clarified drainage-graph route is schematic."
+    },
+    {
+      "file": "scripts/decision_support.py",
+      "defect": "load_all_live_swmm_artifacts() had no JSONDecodeError handling for corrupted output JSON.",
+      "fix": "Added per-file try/except returning structured errors displayed via st.error in app.py."
+    }
+  ],
+  "open_findings": [
+    "grav_sensor_j2_frozen (t=50 min, depth < 0.25 m) did not trigger SafeRuleController stale detection (fallback_steps=0) due to val > 0.25 m guard.",
+    "MPC-SWMM reduces flood volume and switching (9 vs 49 gravity; 12 vs 56 pumped) but has slightly higher peak outfall than Rule-Based (+0.0445 m3/s gravity, +0.0114 m3/s pumped).",
+    "Windows host blocks native pyswmm/pandas DLLs; live SWMM 5.2.4 executes in WSL 2 Ubuntu 22.04."
+  ]
+}

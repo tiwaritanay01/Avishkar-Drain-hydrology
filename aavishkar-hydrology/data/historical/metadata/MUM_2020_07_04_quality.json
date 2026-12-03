@@ -1,0 +1,19 @@
+{
+  "observation_type": "gridded_reanalysis",
+  "source_meta": {
+    "raw_file": "data/historical/raw/MUM_2020_07_04_era5.json",
+    "raw_sha256": "ebf8e125669c103be2e9ca0ac2d912abf16ad60bd13a25ff37bf2706ff20ffdf",
+    "latitude": 19.015816,
+    "longitude": 72.86982,
+    "timezone": "Asia/Kolkata"
+  },
+  "record_count": 24,
+  "valid_count": 24,
+  "duplicate_count": 0,
+  "missing_value_count": 0,
+  "missing_interval_count": 0,
+  "missing_intervals": [],
+  "total_depth_mm": 147.2,
+  "peak_intensity_mm_hr": 34.9,
+  "interpolated": false
+}

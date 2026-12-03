@@ -1,0 +1,98 @@
+[
+  {
+    "timestamp_ist": "2021-09-08T00:00:00+05:30",
+    "intensity_mm_hr": 1.5
+  },
+  {
+    "timestamp_ist": "2021-09-08T01:00:00+05:30",
+    "intensity_mm_hr": 1.1
+  },
+  {
+    "timestamp_ist": "2021-09-08T02:00:00+05:30",
+    "intensity_mm_hr": 11.1
+  },
+  {
+    "timestamp_ist": "2021-09-08T03:00:00+05:30",
+    "intensity_mm_hr": 24.3
+  },
+  {
+    "timestamp_ist": "2021-09-08T04:00:00+05:30",
+    "intensity_mm_hr": 20.6
+  },
+  {
+    "timestamp_ist": "2021-09-08T05:00:00+05:30",
+    "intensity_mm_hr": 14.0
+  },
+  {
+    "timestamp_ist": "2021-09-08T06:00:00+05:30",
+    "intensity_mm_hr": 4.0
+  },
+  {
+    "timestamp_ist": "2021-09-08T07:00:00+05:30",
+    "intensity_mm_hr": 4.0
+  },
+  {
+    "timestamp_ist": "2021-09-08T08:00:00+05:30",
+    "intensity_mm_hr": 1.3
+  },
+  {
+    "timestamp_ist": "2021-09-08T09:00:00+05:30",
+    "intensity_mm_hr": 0.8
+  },
+  {
+    "timestamp_ist": "2021-09-08T10:00:00+05:30",
+    "intensity_mm_hr": 1.0
+  },
+  {
+    "timestamp_ist": "2021-09-08T11:00:00+05:30",
+    "intensity_mm_hr": 2.7
+  },
+  {
+    "timestamp_ist": "2021-09-08T12:00:00+05:30",
+    "intensity_mm_hr": 1.4
+  },
+  {
+    "timestamp_ist": "2021-09-08T13:00:00+05:30",
+    "intensity_mm_hr": 0.6
+  },
+  {
+    "timestamp_ist": "2021-09-08T14:00:00+05:30",
+    "intensity_mm_hr": 0.6
+  },
+  {
+    "timestamp_ist": "2021-09-08T15:00:00+05:30",
+    "intensity_mm_hr": 1.0
+  },
+  {
+    "timestamp_ist": "2021-09-08T16:00:00+05:30",
+    "intensity_mm_hr": 1.0
+  },
+  {
+    "timestamp_ist": "2021-09-08T17:00:00+05:30",
+    "intensity_mm_hr": 0.5
+  },
+  {
+    "timestamp_ist": "2021-09-08T18:00:00+05:30",
+    "intensity_mm_hr": 0.1
+  },
+  {
+    "timestamp_ist": "2021-09-08T19:00:00+05:30",
+    "intensity_mm_hr": 0.4
+  },
+  {
+    "timestamp_ist": "2021-09-08T20:00:00+05:30",
+    "intensity_mm_hr": 0.4
+  },
+  {
+    "timestamp_ist": "2021-09-08T21:00:00+05:30",
+    "intensity_mm_hr": 0.9
+  },
+  {
+    "timestamp_ist": "2021-09-08T22:00:00+05:30",
+    "intensity_mm_hr": 0.9
+  },
+  {
+    "timestamp_ist": "2021-09-08T23:00:00+05:30",
+    "intensity_mm_hr": 0.5
+  }
+]

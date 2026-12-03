@@ -1,0 +1,194 @@
+[TITLE]
+Sion-Chunabhatti Micro-Drainage Network — Variant A: Hypothetical Gravity Detention
+DET_Basin invert=3.60m, C_Det_Out InOffset=0.0m (+0.133% slope), Flap Gate=YES
+
+;;____________________________________________________________________________________________________
+[OPTIONS]
+FLOW_UNITS           CMS
+INFILTRATION         HORTON
+FLOW_ROUTING         DYNWAVE
+LINK_OFFSETS         DEPTH
+MIN_SLOPE            0
+ALLOW_PONDING        YES
+SKIP_STEADY_STATE    NO
+START_DATE           07/04/2020
+START_TIME           00:00:00
+REPORT_START_DATE    07/04/2020
+REPORT_START_TIME    00:00:00
+END_DATE             07/05/2020
+END_TIME             04:00:00
+SWEEP_START          01/01
+SWEEP_END            12/31
+DRY_DAYS             5
+REPORT_STEP          00:01:00
+WET_STEP             00:01:00
+DRY_STEP             00:05:00
+ROUTING_STEP         0:00:05
+INERTIAL_DAMPING     PARTIAL
+NORMAL_FLOW_LIMITED  BOTH
+FORCE_MAIN_EQUATION  H-W
+VARIABLE_STEP        0.75
+LENGTHENING_STEP     0
+MIN_SURFAREA         1.14
+MAX_TRIALS           8
+HEAD_TOLERANCE       0.0015
+SYS_FLOW_TOL         5
+LAT_FLOW_TOL         5
+MINIMUM_STEP         0.5
+THREADS              1
+
+;;____________________________________________________________________________________________________
+[EVAPORATION]
+;;Data Source    Parameters
+CONSTANT         0.0
+DRY_ONLY         NO
+
+;;____________________________________________________________________________________________________
+[RAINGAGES]
+RG_Mumbai INTENSITY 1:00 1 TIMESERIES TS_MUM_2020_07_04
+
+
+;;____________________________________________________________________________________________________
+[SUBCATCHMENTS]
+;;Name           Rain Gage        Outlet           Area     %Imperv  Width    %Slope   CurbLen  SnowPack
+SC_Sion_North    RG_Mumbai        J1               12.5     90       250      0.4      0        
+SC_Sion_Station  RG_Mumbai        J2               15.0     92       300      0.3      0        
+SC_Chunabhatti_W RG_Mumbai        J3               14.0     88       280      0.35     0        
+SC_Chunabhatti_E RG_Mumbai        J4               11.5     85       230      0.5      0        
+SC_Relief_Zone   RG_Mumbai        J6               10.0     82       200      0.6      0
+
+;;____________________________________________________________________________________________________
+[SUBAREAS]
+;;Subcatchment   N-Imperv   N-Perv     S-Imperv   S-Perv     PctZero    RouteTo    PctRouted
+SC_Sion_North    0.014      0.15       1.5        4.0        25         OUTLET     
+SC_Sion_Station  0.014      0.15       1.5        4.0        25         OUTLET     
+SC_Chunabhatti_W 0.014      0.15       1.5        4.0        25         OUTLET     
+SC_Chunabhatti_E 0.014      0.15       1.5        4.0        25         OUTLET     
+SC_Relief_Zone   0.014      0.15       1.5        4.0        25         OUTLET
+
+;;____________________________________________________________________________________________________
+[INFILTRATION]
+;;Subcatchment   MaxRate    MinRate    Decay      DryTime    MaxInfil
+SC_Sion_North    50.0       2.5        4          7          0
+SC_Sion_Station  50.0       2.5        4          7          0
+SC_Chunabhatti_W 50.0       2.5        4          7          0
+SC_Chunabhatti_E 50.0       2.5        4          7          0
+SC_Relief_Zone   50.0       2.5        4          7          0
+
+;;____________________________________________________________________________________________________
+[JUNCTIONS]
+;;Name           Elevation  MaxDepth   InitDepth  SurDepth   Aponded
+J1               4.2        2.2        0.2        0          500
+J2               3.5        2.0        0.2        0          800
+J3               3.1        1.9        0.2        0          900
+J4               3.8        2.1        0.2        0          500
+J5               2.9        2.2        0.2        0          400
+J6               4.0        2.4        0.2        0          300
+J7               3.4        2.4        0.2        0          300
+J8               2.7        2.5        0.2        0          200
+
+;;____________________________________________________________________________________________________
+[STORAGE]
+DET_Basin 3.6 2.2 0.1 FUNCTIONAL 1200 0 0 0 0
+
+;;____________________________________________________________________________________________________
+[OUTFALLS]
+;;Name           Elevation  Type       Stage Data       Gated    Route To
+OUT_MahimCreek   2.2        FIXED      2.55             NO
+
+;;____________________________________________________________________________________________________
+[CONDUITS]
+C1 J1 J2 220 0.015 0 0 0
+C2 J2 J3 250 0.016 0 0 0
+C3 J3 J5 200 0.016 0 0 0
+C4 J4 J3 180 0.015 0 0 0
+C5 J5 J8 240 0.015 0 0 0
+C6 J6 J7 260 0.013 0 0 0
+C7 J7 J8 230 0.013 0 0 0
+C8 J8 OUT_MahimCreek 300 0.014 0 0 0
+C_Det_Out DET_Basin J7 150 0.013 0 0 0
+
+;;____________________________________________________________________________________________________
+[ORIFICES]
+ORIF_Divert_1 J2 J6 SIDE 0.3 0.65 NO 0
+ORIF_Divert_2 J3 DET_Basin SIDE 0.3 0.65 YES 0
+
+;;____________________________________________________________________________________________________
+[XSECTIONS]
+;;Link           Shape        Geom1            Geom2      Geom3      Geom4      Barrels    Culvert
+C1               CIRCULAR     0.90             0          0          0          1          
+C2               CIRCULAR     0.90             0          0          0          1          
+C3               CIRCULAR     1.00             0          0          0          1          
+C4               CIRCULAR     0.80             0          0          0          1          
+C5               CIRCULAR     1.10             0          0          0          1          
+C6               CIRCULAR     0.70             0          0          0          1          
+C7               CIRCULAR     0.75             0          0          0          1          
+C8               RECT_CLOSED  1.50             2.00       0          0          1          
+C_Det_Out        CIRCULAR     0.30             0          0          0          1          
+ORIF_Divert_1    RECT_CLOSED  0.35             0.35       0          0          
+ORIF_Divert_2    RECT_CLOSED  0.45             0.45       0          0
+
+;;____________________________________________________________________________________________________
+[TIMESERIES]
+TS_Cloudburst 0:00 12.0
+TS_Cloudburst 0:30 35.0
+TS_Cloudburst 1:00 88.0
+TS_Cloudburst 1:15 105.0
+TS_Cloudburst 1:30 78.0
+TS_Cloudburst 2:00 40.0
+TS_Cloudburst 2:30 18.0
+TS_Cloudburst 3:00 8.0
+TS_Cloudburst 4:00 0.0
+
+TS_MUM_2020_07_04 0:00 2.9
+TS_MUM_2020_07_04 1:00 4.5
+TS_MUM_2020_07_04 2:00 5.0
+TS_MUM_2020_07_04 3:00 1.2
+TS_MUM_2020_07_04 4:00 2.8
+TS_MUM_2020_07_04 5:00 3.1
+TS_MUM_2020_07_04 6:00 2.9
+TS_MUM_2020_07_04 7:00 3.1
+TS_MUM_2020_07_04 8:00 2.0
+TS_MUM_2020_07_04 9:00 1.0
+TS_MUM_2020_07_04 10:00 8.9
+TS_MUM_2020_07_04 11:00 34.9
+TS_MUM_2020_07_04 12:00 20.6
+TS_MUM_2020_07_04 13:00 9.4
+TS_MUM_2020_07_04 14:00 6.8
+TS_MUM_2020_07_04 15:00 4.9
+TS_MUM_2020_07_04 16:00 5.6
+TS_MUM_2020_07_04 17:00 4.1
+TS_MUM_2020_07_04 18:00 5.1
+TS_MUM_2020_07_04 19:00 4.0
+TS_MUM_2020_07_04 20:00 3.7
+TS_MUM_2020_07_04 21:00 3.5
+TS_MUM_2020_07_04 22:00 3.5
+TS_MUM_2020_07_04 23:00 3.7
+TS_MUM_2020_07_04 28:00 0.0
+
+
+
+;;____________________________________________________________________________________________________
+[COORDINATES]
+;;Node           X-Coord            Y-Coord
+J1               100                500
+J2               280                450
+J3               460                400
+J4               460                550
+J5               640                380
+J6               280                220
+J7               500                200
+J8               780                280
+DET_Basin        460                260
+OUT_MahimCreek   960                280
+
+;;____________________________________________________________________________________________________
+[REPORT]
+;;Reporting Options
+SUBCATCHMENTS ALL
+NODES ALL
+LINKS ALL
+
+;;____________________________________________________________________________________________________
+[LOSSES]
+C_Det_Out 0.5 1 0 YES 0

@@ -1,0 +1,19 @@
+{
+  "observation_type": "gridded_reanalysis_with_reported_bulletin_totals",
+  "source_meta": {
+    "raw_file": "data/historical/raw/MUM_2024_07_08_era5.json",
+    "raw_sha256": "e51f43d31e1462e75d922b5bea212759618c9cd6fc1fcb240a5b2413a6a72c8a",
+    "latitude": 19.015816,
+    "longitude": 72.86982,
+    "timezone": "Asia/Kolkata"
+  },
+  "record_count": 72,
+  "valid_count": 72,
+  "duplicate_count": 0,
+  "missing_value_count": 0,
+  "missing_interval_count": 0,
+  "missing_intervals": [],
+  "total_depth_mm": 118.1,
+  "peak_intensity_mm_hr": 14.7,
+  "interpolated": false
+}

@@ -4,8 +4,8 @@ from typing import Any, Dict, List
 
 
 def load_all_live_swmm_artifacts() -> Dict[str, Any]:
-    """Load verified live-SWMM WSL 2 benchmark outputs (never modifies originals)."""
-    data: Dict[str, Any] = {}
+    """Load verified live-SWMM WSL 2 benchmark outputs with graceful handling of missing/corrupt JSON."""
+    data: Dict[str, Any] = {"errors": []}
     files = {
         "v2": "outputs/comparison_metrics_v2.json",
         "tidal": "outputs/tidal_scenario_metrics.json",
@@ -15,8 +15,11 @@ def load_all_live_swmm_artifacts() -> Dict[str, Any]:
     }
     for k, p in files.items():
         if os.path.exists(p):
-            with open(p, "r") as f:
-                data[k] = json.load(f)
+            try:
+                with open(p, "r") as f:
+                    data[k] = json.load(f)
+            except Exception as exc:
+                data["errors"].append(f"Failed to load {p}: {exc}")
     return data
 
 

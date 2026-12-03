@@ -108,7 +108,10 @@ with st.sidebar:
         fault_list.append(fr["scenario_id"])
         fault_map[fr["scenario_id"]] = fr
     selected_fault = st.selectbox("Infrastructure / Sensor Fault", fault_list)
-    show_evac = st.checkbox("Overlay Safe Emergency Route (J1 -> J8)", value=True)
+    show_evac = st.checkbox("Overlay Drainage-Graph Route (J1 -> J8, schematic only)", value=True)
+
+if artifacts.get("errors"):
+    st.error("Data loading errors: " + "; ".join(artifacts["errors"]))
 
 # Resolve active metrics from verified WSL 2 SWMM outputs
 v2_by_name = {r["scenario"]: r for r in artifacts.get("v2", [])}
@@ -119,13 +122,24 @@ fault_row = fault_map.get(selected_fault)
 if fault_row:
     active_metrics = fault_row
     rpt_path = fault_row["rpt_path"]
-elif strategy == "MPC-SWMM" and variant in mpc_by_var:
-    active_metrics = mpc_by_var[variant]
-    rpt_path = f"outputs/mpc/{variant}/{variant}_mpc.rpt"
+    st.info(
+        f"Fault scenario `{fault_row['scenario_id']}` uses its fixed configuration "
+        f"(model=`{fault_row['model_variant']}`, tide=`{fault_row['tide_profile']}`, Rule-Based + SafeFallback)."
+    )
+elif strategy == "MPC-SWMM":
+    if variant in mpc_by_var:
+        active_metrics = mpc_by_var[variant]
+        rpt_path = f"outputs/mpc/{variant}/{variant}_mpc.rpt"
+    else:
+        st.warning(f"MPC-SWMM was not benchmarked on '{variant}' (defective outlet). Showing '{variant}' Rule-Based fallback instead.")
+        active_metrics = v2_by_name.get(f"{variant}_controlled", {})
+        rpt_path = f"outputs/{variant}/{variant}_controlled.rpt"
 elif strategy == "Rule-Based" and (variant, tide) in tidal_by_key:
     active_metrics = tidal_by_key[(variant, tide)]
     rpt_path = f"outputs/tidal/{variant}/{variant}_{tide}.rpt"
 else:
+    if strategy == "Passive" and tide != "fixed_2.55m":
+        st.caption(f"Note: Passive baseline is benchmarked under `fixed_2.55m` reference tide (not `{tide}`).")
     key = f"{variant}_passive" if strategy == "Passive" else f"{variant}_controlled"
     active_metrics = v2_by_name.get(key, {})
     rpt_path = f"outputs/{variant}/{key}.rpt"
@@ -136,6 +150,7 @@ if selected_storm.startswith("ERA5-Land:") and real_data:
     idx = storm_options.index(selected_storm) - 1
     sw_sel = real_data["top_real_4h_storms"][idx]
     rain_scale = round(max(0.35, min(1.1, sw_sel["peak_1h_mm"] / 55.0)), 2)
+    st.caption(f"ERA5-Land storm scales node depth ratios in-memory ({rain_scale}x); KPIs reflect the 105 mm/h live SWMM run.")
 
 ratios = {nid: min(1.8, (depths.get(nid, 0.5) / MAX_DEPTHS[nid]) * rain_scale) for nid in GEO_COORDS}
 
@@ -209,3 +224,30 @@ with col_r:
         st_lbl = "Surcharged" if pct >= 98 else ("Near Capacity" if pct >= 75 else "Safe")
         lines.append(f"| **{row['name']}** | {row['dem_m']} | {pct}% | {st_lbl} |")
     st.markdown("\n".join(lines))
+
+st.divider()
+st.subheader("Historical Rainfall Replay & Observation Coverage (Partial / Uncalibrated)")
+if os.path.exists("outputs/historical_validation_metrics.json") and os.path.exists("data/historical/events_catalog.json"):
+    with open("outputs/historical_validation_metrics.json") as f:
+        hist_rows = json.load(f)
+    with open("data/historical/events_catalog.json") as f:
+        hist_cat = {e["event_id"]: e for e in json.load(f)["events"]}
+
+    sel_hist = st.selectbox("Select Historical Event Replay (ERA5-Land 1h Gridded Reanalysis)", list(hist_cat.keys()))
+    ev_meta = hist_cat[sel_hist]
+    st.caption(
+        f"**Source:** {ev_meta['source_organisation']} | **Resolution:** {ev_meta['data_resolution']} | "
+        f"**Type:** `{ev_meta['observation_type']}` | **Missing:** {', '.join(ev_meta['known_missing_data'])}"
+    )
+    ev_rows = [r for r in hist_rows if r["event_id"] == sel_hist]
+    h_lines = [
+        "| Strategy | Split Role | Observed Grid Rain (mm) | Simulated Flood Vol (m³) | Simulated Peak Outfall (m³/s) | Routing Err (%) |",
+        "| :--- | :--- | :---: | :---: | :---: | :---: |",
+    ]
+    for hr in ev_rows:
+        h_lines.append(
+            f"| **{hr['strategy']}** | {hr['split_role']} | {hr['observed_total_rain_mm']} | "
+            f"{hr['total_flood_vol_m3']:,.2f} | {hr['peak_outfall_cms']:.4f} | {hr['routing_continuity_err_pct']}% |"
+        )
+    st.markdown("\n".join(h_lines))
+    st.caption("Note: Simulated flood volumes are SWMM outputs under uncalibrated hypothetical geometry — not observed street flood volumes.")
