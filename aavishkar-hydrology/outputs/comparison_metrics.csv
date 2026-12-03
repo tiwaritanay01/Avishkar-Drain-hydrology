@@ -1,0 +1,5 @@
+scenario,total_flood_vol_12h_m3,total_flood_vol_4h_m3,max_flood_depth_m,max_flood_duration_min,flooded_node_count,flood_onset_min,flood_recession_min,det_max_vol_m3,det_final_vol_12h_m3,det_vol_at_4h_m3,det_inflow_vol_m3,det_outflow_vol_m3,reverse_flow_vol_m3,peak_outfall_cms,total_outfall_vol_12h_m3,peak_conduit_flow_cms,actuator_switches,pump_on_minutes,pump_switches,c8_cap_violations,runoff_continuity_err_pct,routing_continuity_err_pct,rpt_det_max_vol_m3,rpt_det_max_outflow_cms
+original_passive,3121.48,3121.48,3.481,51.0,4,70,130,513.84,510.07,482.2,0.0,3.85,395.27,2.2937,17374.84,2.294,0,0,0,0,-0.029,-0.055,514.0,0.0
+original_controlled,1762.43,1762.43,3.044,34.0,5,76,127,2235.46,664.19,1762.2,2172.72,1706.33,123.43,2.1985,17223.57,2.198,46,0,0,0,-0.029,-0.141,2236.0,0.185
+gravity_controlled,1890.33,1890.33,3.08,37.0,5,76,127,1750.29,147.93,1316.03,1879.72,1860.48,0.0,2.2528,17741.02,2.253,49,0,0,0,-0.029,-0.097,1750.0,0.09
+pumped_controlled,1814.26,1814.26,3.101,33.0,5,76,137,1913.69,179.3,1080.27,2467.58,2382.09,0.0,2.3361,17730.53,2.336,56,267,2,5,-0.029,-0.184,1915.0,0.194

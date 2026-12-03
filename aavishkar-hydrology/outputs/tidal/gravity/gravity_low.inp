@@ -1,0 +1,315 @@
+[TITLE]
+Sion-Chunabhatti Micro-Drainage Network — Variant A: Hypothetical Gravity Detention
+DET_Basin invert=3.60m, C_Det_Out InOffset=0.0m (+0.133% slope), Flap Gate=YES
+
+;;____________________________________________________________________________________________________
+[OPTIONS]
+FLOW_UNITS           CMS
+INFILTRATION         HORTON
+FLOW_ROUTING         DYNWAVE
+LINK_OFFSETS         DEPTH
+MIN_SLOPE            0
+ALLOW_PONDING        YES
+SKIP_STEADY_STATE    NO
+START_DATE           07/26/2026
+START_TIME           00:00:00
+REPORT_START_DATE    07/26/2026
+REPORT_START_TIME    00:00:00
+END_DATE             07/26/2026
+END_TIME             12:00:00
+SWEEP_START          01/01
+SWEEP_END            12/31
+DRY_DAYS             5
+REPORT_STEP          00:01:00
+WET_STEP             00:01:00
+DRY_STEP             00:05:00
+ROUTING_STEP         0:00:05
+INERTIAL_DAMPING     PARTIAL
+NORMAL_FLOW_LIMITED  BOTH
+FORCE_MAIN_EQUATION  H-W
+VARIABLE_STEP        0.75
+LENGTHENING_STEP     0
+MIN_SURFAREA         1.14
+MAX_TRIALS           8
+HEAD_TOLERANCE       0.0015
+SYS_FLOW_TOL         5
+LAT_FLOW_TOL         5
+MINIMUM_STEP         0.5
+THREADS              1
+
+;;____________________________________________________________________________________________________
+[EVAPORATION]
+;;Data Source    Parameters
+CONSTANT         0.0
+DRY_ONLY         NO
+
+;;____________________________________________________________________________________________________
+[RAINGAGES]
+;;Name           Format    Interval SCF      Source
+RG_Mumbai        INTENSITY 0:05     1.0      TIMESERIES TS_Cloudburst
+
+;;____________________________________________________________________________________________________
+[SUBCATCHMENTS]
+;;Name           Rain Gage        Outlet           Area     %Imperv  Width    %Slope   CurbLen  SnowPack
+SC_Sion_North    RG_Mumbai        J1               12.5     90       250      0.4      0        
+SC_Sion_Station  RG_Mumbai        J2               15.0     92       300      0.3      0        
+SC_Chunabhatti_W RG_Mumbai        J3               14.0     88       280      0.35     0        
+SC_Chunabhatti_E RG_Mumbai        J4               11.5     85       230      0.5      0        
+SC_Relief_Zone   RG_Mumbai        J6               10.0     82       200      0.6      0
+
+;;____________________________________________________________________________________________________
+[SUBAREAS]
+;;Subcatchment   N-Imperv   N-Perv     S-Imperv   S-Perv     PctZero    RouteTo    PctRouted
+SC_Sion_North    0.014      0.15       1.5        4.0        25         OUTLET     
+SC_Sion_Station  0.014      0.15       1.5        4.0        25         OUTLET     
+SC_Chunabhatti_W 0.014      0.15       1.5        4.0        25         OUTLET     
+SC_Chunabhatti_E 0.014      0.15       1.5        4.0        25         OUTLET     
+SC_Relief_Zone   0.014      0.15       1.5        4.0        25         OUTLET
+
+;;____________________________________________________________________________________________________
+[INFILTRATION]
+;;Subcatchment   MaxRate    MinRate    Decay      DryTime    MaxInfil
+SC_Sion_North    50.0       2.5        4          7          0
+SC_Sion_Station  50.0       2.5        4          7          0
+SC_Chunabhatti_W 50.0       2.5        4          7          0
+SC_Chunabhatti_E 50.0       2.5        4          7          0
+SC_Relief_Zone   50.0       2.5        4          7          0
+
+;;____________________________________________________________________________________________________
+[JUNCTIONS]
+;;Name           Elevation  MaxDepth   InitDepth  SurDepth   Aponded
+J1               4.2        2.2        0.2        0          500
+J2               3.5        2.0        0.2        0          800
+J3               3.1        1.9        0.2        0          900
+J4               3.8        2.1        0.2        0          500
+J5               2.9        2.2        0.2        0          400
+J6               4.0        2.4        0.2        0          300
+J7               3.4        2.4        0.2        0          300
+J8               2.7        2.5        0.2        0          200
+
+;;____________________________________________________________________________________________________
+[STORAGE]
+DET_Basin 3.6 2.2 0.1 FUNCTIONAL 1200 0 0 0 0
+
+;;____________________________________________________________________________________________________
+[OUTFALLS]
+OUT_MahimCreek 2.2 TIMESERIES TS_Tide NO
+
+
+;;____________________________________________________________________________________________________
+[CONDUITS]
+C1 J1 J2 220 0.015 0 0 0
+C2 J2 J3 250 0.016 0 0 0
+C3 J3 J5 200 0.016 0 0 0
+C4 J4 J3 180 0.015 0 0 0
+C5 J5 J8 240 0.015 0 0 0
+C6 J6 J7 260 0.013 0 0 0
+C7 J7 J8 230 0.013 0 0 0
+C8 J8 OUT_MahimCreek 300 0.014 0 0 0
+C_Det_Out DET_Basin J7 150 0.013 0 0 0
+
+;;____________________________________________________________________________________________________
+[ORIFICES]
+ORIF_Divert_1 J2 J6 SIDE 0.3 0.65 NO 0
+ORIF_Divert_2 J3 DET_Basin SIDE 0.3 0.65 YES 0
+
+;;____________________________________________________________________________________________________
+[XSECTIONS]
+;;Link           Shape        Geom1            Geom2      Geom3      Geom4      Barrels    Culvert
+C1               CIRCULAR     0.90             0          0          0          1          
+C2               CIRCULAR     0.90             0          0          0          1          
+C3               CIRCULAR     1.00             0          0          0          1          
+C4               CIRCULAR     0.80             0          0          0          1          
+C5               CIRCULAR     1.10             0          0          0          1          
+C6               CIRCULAR     0.70             0          0          0          1          
+C7               CIRCULAR     0.75             0          0          0          1          
+C8               RECT_CLOSED  1.50             2.00       0          0          1          
+C_Det_Out        CIRCULAR     0.30             0          0          0          1          
+ORIF_Divert_1    RECT_CLOSED  0.35             0.35       0          0          
+ORIF_Divert_2    RECT_CLOSED  0.45             0.45       0          0
+
+;;____________________________________________________________________________________________________
+[TIMESERIES]
+TS_Cloudburst 0:00 12.0
+TS_Cloudburst 0:30 35.0
+TS_Cloudburst 1:00 88.0
+TS_Cloudburst 1:15 105.0
+TS_Cloudburst 1:30 78.0
+TS_Cloudburst 2:00 40.0
+TS_Cloudburst 2:30 18.0
+TS_Cloudburst 3:00 8.0
+TS_Cloudburst 4:00 0.0
+TS_Cloudburst 12:00 0.0
+
+TS_Tide 0:00 2.066
+TS_Tide 0:05 2.0515
+TS_Tide 0:10 2.0379
+TS_Tide 0:15 2.0252
+TS_Tide 0:20 2.0134
+TS_Tide 0:25 2.0025
+TS_Tide 0:30 1.9927
+TS_Tide 0:35 1.9838
+TS_Tide 0:40 1.9759
+TS_Tide 0:45 1.9691
+TS_Tide 0:50 1.9633
+TS_Tide 0:55 1.9585
+TS_Tide 1:00 1.9548
+TS_Tide 1:05 1.9521
+TS_Tide 1:10 1.9505
+TS_Tide 1:15 1.95
+TS_Tide 1:20 1.9505
+TS_Tide 1:25 1.9521
+TS_Tide 1:30 1.9548
+TS_Tide 1:35 1.9585
+TS_Tide 1:40 1.9633
+TS_Tide 1:45 1.9691
+TS_Tide 1:50 1.9759
+TS_Tide 1:55 1.9838
+TS_Tide 2:00 1.9927
+TS_Tide 2:05 2.0025
+TS_Tide 2:10 2.0134
+TS_Tide 2:15 2.0252
+TS_Tide 2:20 2.0379
+TS_Tide 2:25 2.0515
+TS_Tide 2:30 2.066
+TS_Tide 2:35 2.0814
+TS_Tide 2:40 2.0976
+TS_Tide 2:45 2.1146
+TS_Tide 2:50 2.1324
+TS_Tide 2:55 2.1509
+TS_Tide 3:00 2.1702
+TS_Tide 3:05 2.1901
+TS_Tide 3:10 2.2106
+TS_Tide 3:15 2.2318
+TS_Tide 3:20 2.2535
+TS_Tide 3:25 2.2758
+TS_Tide 3:30 2.2985
+TS_Tide 3:35 2.3217
+TS_Tide 3:40 2.3453
+TS_Tide 3:45 2.3692
+TS_Tide 3:50 2.3935
+TS_Tide 3:55 2.418
+TS_Tide 4:00 2.4428
+TS_Tide 4:05 2.4678
+TS_Tide 4:10 2.4929
+TS_Tide 4:15 2.5181
+TS_Tide 4:20 2.5434
+TS_Tide 4:25 2.5687
+TS_Tide 4:30 2.594
+TS_Tide 4:35 2.6192
+TS_Tide 4:40 2.6442
+TS_Tide 4:45 2.6691
+TS_Tide 4:50 2.6938
+TS_Tide 4:55 2.7182
+TS_Tide 5:00 2.7423
+TS_Tide 5:05 2.7661
+TS_Tide 5:10 2.7895
+TS_Tide 5:15 2.8125
+TS_Tide 5:20 2.835
+TS_Tide 5:25 2.857
+TS_Tide 5:30 2.8784
+TS_Tide 5:35 2.8993
+TS_Tide 5:40 2.9196
+TS_Tide 5:45 2.9391
+TS_Tide 5:50 2.9581
+TS_Tide 5:55 2.9762
+TS_Tide 6:00 2.9936
+TS_Tide 6:05 3.0103
+TS_Tide 6:10 3.0261
+TS_Tide 6:15 3.0411
+TS_Tide 6:20 3.0551
+TS_Tide 6:25 3.0683
+TS_Tide 6:30 3.0806
+TS_Tide 6:35 3.092
+TS_Tide 6:40 3.1023
+TS_Tide 6:45 3.1117
+TS_Tide 6:50 3.1201
+TS_Tide 6:55 3.1275
+TS_Tide 7:00 3.1338
+TS_Tide 7:05 3.1391
+TS_Tide 7:10 3.1434
+TS_Tide 7:15 3.1466
+TS_Tide 7:20 3.1488
+TS_Tide 7:25 3.1499
+TS_Tide 7:30 3.1499
+TS_Tide 7:35 3.1488
+TS_Tide 7:40 3.1467
+TS_Tide 7:45 3.1436
+TS_Tide 7:50 3.1393
+TS_Tide 7:55 3.1341
+TS_Tide 8:00 3.1278
+TS_Tide 8:05 3.1204
+TS_Tide 8:10 3.1121
+TS_Tide 8:15 3.1027
+TS_Tide 8:20 3.0924
+TS_Tide 8:25 3.0811
+TS_Tide 8:30 3.0689
+TS_Tide 8:35 3.0557
+TS_Tide 8:40 3.0416
+TS_Tide 8:45 3.0267
+TS_Tide 8:50 3.0109
+TS_Tide 8:55 2.9943
+TS_Tide 9:00 2.9769
+TS_Tide 9:05 2.9588
+TS_Tide 9:10 2.9399
+TS_Tide 9:15 2.9204
+TS_Tide 9:20 2.9001
+TS_Tide 9:25 2.8793
+TS_Tide 9:30 2.8579
+TS_Tide 9:35 2.8359
+TS_Tide 9:40 2.8134
+TS_Tide 9:45 2.7904
+TS_Tide 9:50 2.7671
+TS_Tide 9:55 2.7433
+TS_Tide 10:00 2.7192
+TS_Tide 10:05 2.6948
+TS_Tide 10:10 2.6701
+TS_Tide 10:15 2.6452
+TS_Tide 10:20 2.6202
+TS_Tide 10:25 2.595
+TS_Tide 10:30 2.5697
+TS_Tide 10:35 2.5444
+TS_Tide 10:40 2.5192
+TS_Tide 10:45 2.4939
+TS_Tide 10:50 2.4688
+TS_Tide 10:55 2.4438
+TS_Tide 11:00 2.419
+TS_Tide 11:05 2.3945
+TS_Tide 11:10 2.3702
+TS_Tide 11:15 2.3462
+TS_Tide 11:20 2.3226
+TS_Tide 11:25 2.2994
+TS_Tide 11:30 2.2767
+TS_Tide 11:35 2.2544
+TS_Tide 11:40 2.2326
+TS_Tide 11:45 2.2115
+TS_Tide 11:50 2.1909
+TS_Tide 11:55 2.171
+TS_Tide 12:00 2.1517
+
+
+
+;;____________________________________________________________________________________________________
+[COORDINATES]
+;;Node           X-Coord            Y-Coord
+J1               100                500
+J2               280                450
+J3               460                400
+J4               460                550
+J5               640                380
+J6               280                220
+J7               500                200
+J8               780                280
+DET_Basin        460                260
+OUT_MahimCreek   960                280
+
+;;____________________________________________________________________________________________________
+[REPORT]
+;;Reporting Options
+SUBCATCHMENTS ALL
+NODES ALL
+LINKS ALL
+
+;;____________________________________________________________________________________________________
+[LOSSES]
+C_Det_Out 0.5 1 0 YES 0
