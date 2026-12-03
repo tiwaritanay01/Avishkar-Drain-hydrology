@@ -9,7 +9,7 @@ flowchart LR
     B --> E["HIL State File (outputs/hil_state.json)"]
     E --> F["Streamlit Dashboard HIL Section (app.py)"]
 ```
-**Honest Transport Status:** Automated tests in `tests/test_hardware_*.py` verified the full bidirectional loop using `MockESP32Transport` (`used_real_wokwi: false`). Live Wokwi RFC2217 execution requires starting the simulator in VS Code (`Wokwi Simulator` extension) with `hardware/wokwi/wokwi.toml` (`rfc2217ServerPort = 4000`).
+**Honest Transport Status:** Automated tests in `tests/test_hardware_*.py` verified the full bidirectional loop using `MockESP32Transport` (`used_real_wokwi: false`). Live Wokwi RFC2217 verification (`reports/live_wokwi_verification.md`) is currently **`BLOCKED`** on this host because `Wokwi.wokwi-vscode` / `wokwi-cli` is not installed and `localhost:4000` is not listening.
 
 ---
 
