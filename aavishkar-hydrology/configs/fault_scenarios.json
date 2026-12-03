@@ -1,0 +1,129 @@
+{
+  "provenance": "Explicitly synthetic sensitivity fault configurations (not field-measured BMC blockage/failure logs).",
+  "scenarios": [
+    {
+      "scenario_id": "grav_healthy_ref",
+      "model_variant": "gravity",
+      "tide_profile": "fixed_2.55m",
+      "seed": 42,
+      "description": "Fault-free gravity reference",
+      "faults": []
+    },
+    {
+      "scenario_id": "pump_healthy_ref",
+      "model_variant": "pumped",
+      "tide_profile": "fixed_2.55m",
+      "seed": 42,
+      "description": "Fault-free pumped reference",
+      "faults": []
+    },
+    {
+      "scenario_id": "grav_c3_block_25",
+      "model_variant": "gravity",
+      "tide_profile": "fixed_2.55m",
+      "seed": 42,
+      "description": "25% partial blockage in main trunk C3",
+      "faults": [{"fault_type": "conduit_blockage", "target": "C3", "severity": 0.25}]
+    },
+    {
+      "scenario_id": "grav_c3_block_50",
+      "model_variant": "gravity",
+      "tide_profile": "fixed_2.55m",
+      "seed": 42,
+      "description": "50% moderate blockage in main trunk C3",
+      "faults": [{"fault_type": "conduit_blockage", "target": "C3", "severity": 0.50}]
+    },
+    {
+      "scenario_id": "grav_c3_block_75",
+      "model_variant": "gravity",
+      "tide_profile": "fixed_2.55m",
+      "seed": 42,
+      "description": "75% severe blockage in main trunk C3",
+      "faults": [{"fault_type": "conduit_blockage", "target": "C3", "severity": 0.75}]
+    },
+    {
+      "scenario_id": "grav_c8_culvert_50",
+      "model_variant": "gravity",
+      "tide_profile": "fixed_2.55m",
+      "seed": 42,
+      "description": "50% height siltation in outfall box culvert C8",
+      "faults": [{"fault_type": "culvert_restriction", "target": "C8", "severity": 0.50}]
+    },
+    {
+      "scenario_id": "grav_cdet_restrict_75",
+      "model_variant": "gravity",
+      "tide_profile": "fixed_2.55m",
+      "seed": 42,
+      "description": "75% restriction in detention outlet C_Det_Out",
+      "faults": [{"fault_type": "culvert_restriction", "target": "C_Det_Out", "severity": 0.75}]
+    },
+    {
+      "scenario_id": "grav_orif1_stuck_open",
+      "model_variant": "gravity",
+      "tide_profile": "fixed_2.55m",
+      "seed": 42,
+      "description": "ORIF_Divert_1 stuck fully open (60-240 min)",
+      "faults": [{"fault_type": "orifice_stuck_open", "target": "ORIF_Divert_1", "start_min": 60, "end_min": 240}]
+    },
+    {
+      "scenario_id": "grav_orif2_stuck_closed",
+      "model_variant": "gravity",
+      "tide_profile": "fixed_2.55m",
+      "seed": 42,
+      "description": "ORIF_Divert_2 stuck closed (0-720 min)",
+      "faults": [{"fault_type": "orifice_stuck_closed", "target": "ORIF_Divert_2", "start_min": 0, "end_min": 720}]
+    },
+    {
+      "scenario_id": "grav_sensor_j2_frozen",
+      "model_variant": "gravity",
+      "tide_profile": "fixed_2.55m",
+      "seed": 42,
+      "description": "J2 depth sensor frozen at t=50 min",
+      "faults": [{"fault_type": "sensor_frozen", "target": "J2", "start_min": 50, "end_min": 240}]
+    },
+    {
+      "scenario_id": "grav_sensor_j6_dropout",
+      "model_variant": "gravity",
+      "tide_profile": "fixed_2.55m",
+      "seed": 42,
+      "description": "J6 depth sensor dropout (60-180 min)",
+      "faults": [{"fault_type": "sensor_dropout", "target": "J6", "start_min": 60, "end_min": 180}]
+    },
+    {
+      "scenario_id": "pump_unavailable_adverse_tide",
+      "model_variant": "pumped",
+      "tide_profile": "adverse_coincidence",
+      "seed": 42,
+      "description": "Pump unavailable during storm + adverse high tide",
+      "faults": [{"fault_type": "pump_unavailable", "target": "P_Det_Out", "start_min": 0, "end_min": 720}]
+    },
+    {
+      "scenario_id": "pump_reduced_50",
+      "model_variant": "pumped",
+      "tide_profile": "fixed_2.55m",
+      "seed": 42,
+      "description": "Pump capacity reduced by 50%",
+      "faults": [{"fault_type": "pump_reduced", "target": "P_Det_Out", "severity": 0.50}]
+    },
+    {
+      "scenario_id": "pump_intermittent",
+      "model_variant": "pumped",
+      "tide_profile": "fixed_2.55m",
+      "seed": 42,
+      "description": "Pump intermittent 10-min cycling (60-300 min)",
+      "faults": [{"fault_type": "pump_intermittent", "target": "P_Det_Out", "start_min": 60, "end_min": 300}]
+    },
+    {
+      "scenario_id": "grav_multi_fault_adverse",
+      "model_variant": "gravity",
+      "tide_profile": "adverse_coincidence",
+      "seed": 42,
+      "description": "Simultaneous C3 50% blockage + ORIF_Divert_1 delayed + J3 drift + adverse tide",
+      "faults": [
+        {"fault_type": "conduit_blockage", "target": "C3", "severity": 0.50},
+        {"fault_type": "orifice_delayed", "target": "ORIF_Divert_1", "delay_min": 10, "start_min": 0, "end_min": 720},
+        {"fault_type": "sensor_drift", "target": "J3", "severity": 0.25, "start_min": 30, "end_min": 240}
+      ]
+    }
+  ]
+}
