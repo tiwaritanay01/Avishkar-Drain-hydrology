@@ -1,0 +1,293 @@
+
+  EPA STORM WATER MANAGEMENT MODEL - VERSION 5.2 (Build 5.2.4)
+  PYSWMM TOOLKIT API - VERSION v1.0 (2026-02-26)
+  ------------------------------------------------------------
+
+  Sion-Chunabhatti Micro-Drainage Network — Variant A: Hypothetical Gravity Detention 
+  DET_Basin invert=3.60m, C_Det_Out InOffset=0.0m (+0.133% slope), Flap Gate=YES 
+  WARNING 10: crest elevation raised to downstream invert for regulator Link ORIF_Divert_1
+  WARNING 10: crest elevation raised to downstream invert for regulator Link ORIF_Divert_2
+  
+  ****************
+  Analysis Options
+  ****************
+  Flow Units ............... CMS
+  Process Models:
+    Rainfall/Runoff ........ YES
+    RDII ................... NO
+    Snowmelt ............... NO
+    Groundwater ............ NO
+    Flow Routing ........... YES
+    Ponding Allowed ........ YES
+    Water Quality .......... NO
+  Infiltration Method ...... HORTON
+  Flow Routing Method ...... DYNWAVE
+  Surcharge Method ......... EXTRAN
+  Starting Date ............ 07/08/2024 01:00:00
+  Ending Date .............. 07/08/2024 12:00:00
+  Antecedent Dry Days ...... 5.0
+  Report Time Step ......... 00:01:00
+  Wet Time Step ............ 00:01:00
+  Dry Time Step ............ 00:05:00
+  Routing Time Step ........ 5.00 sec
+  Variable Time Step ....... YES
+  Maximum Trials ........... 8
+  Number of Threads ........ 1
+  Head Tolerance ........... 0.001500 m
+  
+  
+  **************************        Volume         Depth
+  Runoff Quantity Continuity     hectare-m            mm
+  **************************     ---------       -------
+  Total Precipitation ......        12.490       198.250
+  Evaporation Loss .........         0.000         0.000
+  Infiltration Loss ........         0.266         4.225
+  Surface Runoff ...........        12.133       192.582
+  Final Storage ............         0.091         1.448
+  Continuity Error (%) .....        -0.003
+  
+  
+  **************************        Volume        Volume
+  Flow Routing Continuity        hectare-m      10^6 ltr
+  **************************     ---------     ---------
+  Dry Weather Inflow .......         0.000         0.000
+  Wet Weather Inflow .......        12.133       121.327
+  Groundwater Inflow .......         0.000         0.000
+  RDII Inflow ..............         0.000         0.000
+  External Inflow ..........         0.000         0.000
+  External Outflow .........        12.004       120.042
+  Flooding Loss ............         0.000         0.000
+  Evaporation Loss .........         0.000         0.000
+  Exfiltration Loss ........         0.000         0.000
+  Initial Stored Volume ....         0.045         0.453
+  Final Stored Volume ......         0.160         1.596
+  Continuity Error (%) .....         0.117
+  
+  
+  ***************************
+  Time-Step Critical Elements
+  ***************************
+  None
+  
+  
+  ********************************
+  Highest Flow Instability Indexes
+  ********************************
+  All links are stable.
+  
+  
+  *********************************
+  Most Frequent Nonconverging Nodes
+  *********************************
+  Node OUT_MahimCreek (4.39%)
+  Node J7 (3.23%)
+  Node J6 (1.52%)
+  Node J2 (0.18%)
+  Node J1 (0.14%)
+  
+  
+  *************************
+  Routing Time Step Summary
+  *************************
+  Minimum Time Step           :     0.04 sec
+  Average Time Step           :     4.98 sec
+  Maximum Time Step           :     5.00 sec
+  % of Time in Steady State   :     0.00
+  Average Iterations per Step :     2.62
+  % of Steps Not Converging   :     4.39
+  Time Step Frequencies       :
+      5.000 -  3.155 sec      :    99.58 %
+      3.155 -  1.991 sec      :     0.21 %
+      1.991 -  1.256 sec      :     0.16 %
+      1.256 -  0.792 sec      :     0.04 %
+      0.792 -  0.500 sec      :     0.00 %
+  
+  
+  ***************************
+  Subcatchment Runoff Summary
+  ***************************
+  
+  ------------------------------------------------------------------------------------------------------------------------------
+                            Total      Total      Total      Total     Imperv       Perv      Total       Total     Peak  Runoff
+                           Precip      Runon       Evap      Infil     Runoff     Runoff     Runoff      Runoff   Runoff   Coeff
+  Subcatchment                 mm         mm         mm         mm         mm         mm         mm    10^6 ltr      CMS
+  ------------------------------------------------------------------------------------------------------------------------------
+  SC_Sion_North            198.25       0.00       0.00       3.42     176.94      16.41     193.35       24.17     1.88   0.975
+  SC_Sion_Station          198.25       0.00       0.00       2.72     180.75      13.14     193.89       29.08     2.24   0.978
+  SC_Chunabhatti_W         198.25       0.00       0.00       4.19     172.98      19.60     192.58       26.96     2.08   0.971
+  SC_Chunabhatti_E         198.25       0.00       0.00       5.25     167.20      24.48     191.69       22.04     1.71   0.967
+  SC_Relief_Zone           198.25       0.00       0.00       6.36     161.36      29.33     190.69       19.07     1.48   0.962
+  
+  
+  ******************
+  Node Depth Summary
+  ******************
+  
+  ---------------------------------------------------------------------------------
+                                 Average  Maximum  Maximum  Time of Max    Reported
+                                   Depth    Depth      HGL   Occurrence   Max Depth
+  Node                 Type       Meters   Meters   Meters  days hr:min      Meters
+  ---------------------------------------------------------------------------------
+  J1                   JUNCTION     8.51    16.98    21.18     0  04:00       16.98
+  J2                   JUNCTION     8.64    16.99    20.49     0  04:01       16.99
+  J3                   JUNCTION     6.79    13.04    16.14     0  03:58       13.04
+  J4                   JUNCTION     6.79    13.33    17.13     0  03:49       13.33
+  J5                   JUNCTION     3.09     5.71     8.61     0  04:07        5.71
+  J6                   JUNCTION     2.73     7.12    11.12     0  02:04        7.12
+  J7                   JUNCTION     1.43     3.13     6.53     0  02:27        3.13
+  J8                   JUNCTION     0.81     1.17     3.87     0  03:30        1.17
+  DET_Basin            STORAGE      1.62     1.85     5.45     0  04:24        1.85
+  OUT_MahimCreek       OUTFALL      0.64     0.84     3.04     0  03:31        0.84
+  
+  
+  *******************
+  Node Inflow Summary
+  *******************
+  
+  -------------------------------------------------------------------------------------------------
+                                  Maximum  Maximum                  Lateral       Total        Flow
+                                  Lateral    Total  Time of Max      Inflow      Inflow     Balance
+                                   Inflow   Inflow   Occurrence      Volume      Volume       Error
+  Node                 Type           CMS      CMS  days hr:min    10^6 ltr    10^6 ltr     Percent
+  -------------------------------------------------------------------------------------------------
+  J1                   JUNCTION     1.883    1.883     0  01:00        24.2        24.2      -0.047
+  J2                   JUNCTION     2.244    3.052     0  01:00        29.1        53.3       0.248
+  J3                   JUNCTION     2.083    4.374     0  01:45          27        95.8       0.069
+  J4                   JUNCTION     1.713    1.713     0  01:00          22          22      -0.045
+  J5                   JUNCTION     0.000    3.785     0  03:49           0        92.6      -0.029
+  J6                   JUNCTION     1.477    1.818     0  04:45        19.1        25.4      -0.241
+  J7                   JUNCTION     0.000    1.244     0  01:50           0        27.3      -0.084
+  J8                   JUNCTION     0.000    4.820     0  03:30           0         120      -0.044
+  DET_Basin            STORAGE      0.000    1.896     0  04:23           0        3.23       0.302
+  OUT_MahimCreek       OUTFALL      0.000    4.820     0  03:31           0         120       0.000
+  
+  
+  **********************
+  Node Surcharge Summary
+  **********************
+  
+  Surcharging occurs when water rises above the top of the highest conduit.
+  ---------------------------------------------------------------------
+                                               Max. Height   Min. Depth
+                                   Hours       Above Crown    Below Rim
+  Node                 Type      Surcharged         Meters       Meters
+  ---------------------------------------------------------------------
+  J1                   JUNCTION        8.54         16.083        0.000
+  J2                   JUNCTION        8.60         16.088        0.000
+  J3                   JUNCTION        8.60         12.045        0.000
+  J4                   JUNCTION        8.58         12.533        0.000
+  J5                   JUNCTION        8.55          4.612        0.000
+  J6                   JUNCTION        7.09          6.417        0.000
+  J7                   JUNCTION        6.62          2.384        0.000
+  
+  
+  *********************
+  Node Flooding Summary
+  *********************
+  
+  Flooding refers to all water that overflows a node, whether it ponds or not.
+  --------------------------------------------------------------------------
+                                                             Total   Maximum
+                                 Maximum   Time of Max       Flood    Ponded
+                        Hours       Rate    Occurrence      Volume     Depth
+  Node                 Flooded       CMS   days hr:min    10^6 ltr    Meters
+  --------------------------------------------------------------------------
+  J1                      8.34     1.100      0  00:45       7.975    14.783
+  J2                      8.55     1.707      0  01:01      13.397    14.988
+  J3                      8.57     2.116      0  00:58      11.395    11.145
+  J4                      8.31     0.827      0  01:09       5.935    11.233
+  J5                      7.01     0.272      0  01:15       1.731     3.512
+  J6                      6.10     1.250      0  04:45       3.120     4.717
+  J7                      2.91     0.254      0  07:05       0.289     0.734
+  
+  
+  **********************
+  Storage Volume Summary
+  **********************
+  
+  ------------------------------------------------------------------------------------------------
+                         Average    Avg   Evap  Exfil     Maximum    Max    Time of Max    Maximum
+                          Volume   Pcnt   Pcnt   Pcnt      Volume   Pcnt     Occurrence    Outflow
+  Storage Unit           1000 m³   Full   Loss   Loss     1000 m³   Full    days hr:min        CMS
+  ------------------------------------------------------------------------------------------------
+  DET_Basin                1.940   73.5    0.0    0.0       2.221   84.1       0  04:24      0.101
+  
+  
+  ***********************
+  Outfall Loading Summary
+  ***********************
+  
+  -----------------------------------------------------------
+                         Flow       Avg       Max       Total
+                         Freq      Flow      Flow      Volume
+  Outfall Node           Pcnt       CMS       CMS    10^6 ltr
+  -----------------------------------------------------------
+  OUT_MahimCreek       100.00     3.036     4.820     120.042
+  -----------------------------------------------------------
+  System               100.00     3.036     4.820     120.042
+  
+  
+  ********************
+  Link Flow Summary
+  ********************
+  
+  -----------------------------------------------------------------------------
+                                 Maximum  Time of Max   Maximum    Max/    Max/
+                                  |Flow|   Occurrence   |Veloc|    Full    Full
+  Link                 Type          CMS  days hr:min     m/sec    Flow   Depth
+  -----------------------------------------------------------------------------
+  C1                   CONDUIT     0.909     0  04:57      1.43    1.03    1.00
+  C2                   CONDUIT     1.963     0  04:24      3.09    3.34    1.00
+  C3                   CONDUIT     3.785     0  03:49      4.82    6.14    1.00
+  C4                   CONDUIT     0.935     0  00:58      1.86    1.31    1.00
+  C5                   CONDUIT     3.777     0  04:10      3.98    4.88    1.00
+  C6                   CONDUIT     1.244     0  01:50      3.23    2.80    1.00
+  C7                   CONDUIT     1.209     0  02:21      2.74    1.97    1.00
+  C8                   CONDUIT     4.820     0  03:31      2.40    0.97    0.67
+  C_Det_Out            CONDUIT     0.101     0  08:52      1.46    2.85    1.00
+  ORIF_Divert_1        ORIFICE     1.342     0  05:06                      1.00
+  ORIF_Divert_2        ORIFICE     1.896     0  04:23                      1.00
+  
+  
+  ***************************
+  Flow Classification Summary
+  ***************************
+  
+  -------------------------------------------------------------------------------------
+                      Adjusted    ---------- Fraction of Time in Flow Class ---------- 
+                       /Actual         Up    Down  Sub   Sup   Up    Down  Norm  Inlet 
+  Conduit               Length    Dry  Dry   Dry   Crit  Crit  Crit  Crit  Ltd   Ctrl  
+  -------------------------------------------------------------------------------------
+  C1                      1.00   0.00  0.00  0.00  1.00  0.00  0.00  0.00  0.22  0.00
+  C2                      1.00   0.00  0.00  0.00  1.00  0.00  0.00  0.00  0.20  0.00
+  C3                      1.00   0.00  0.00  0.00  1.00  0.00  0.00  0.00  0.18  0.00
+  C4                      1.00   0.00  0.00  0.00  1.00  0.00  0.00  0.00  0.21  0.00
+  C5                      1.00   0.00  0.00  0.00  1.00  0.00  0.00  0.00  0.00  0.00
+  C6                      1.00   0.00  0.00  0.00  1.00  0.00  0.00  0.00  0.26  0.00
+  C7                      1.00   0.00  0.00  0.00  0.82  0.18  0.00  0.00  0.07  0.00
+  C8                      1.00   0.00  0.00  0.00  1.00  0.00  0.00  0.00  0.21  0.00
+  C_Det_Out               1.00   0.00  0.00  0.00  1.00  0.00  0.00  0.00  0.01  0.00
+  
+  
+  *************************
+  Conduit Surcharge Summary
+  *************************
+  
+  ----------------------------------------------------------------------------
+                                                           Hours        Hours 
+                         --------- Hours Full --------   Above Full   Capacity
+  Conduit                Both Ends  Upstream  Dnstream   Normal Flow   Limited
+  ----------------------------------------------------------------------------
+  C1                          8.54      8.54      8.60      2.41         2.43
+  C2                          8.60      8.60      8.66      8.53         8.53
+  C3                          8.56      8.60      8.57      8.68         8.56
+  C4                          8.58      8.58      8.69      5.06         5.06
+  C5                          2.88      8.55      2.88      8.65         2.88
+  C6                          6.71      7.07      7.34      7.58         6.62
+  C7                          6.26      6.53      7.69      6.69         6.09
+  C_Det_Out                   8.54     10.68      8.68      6.60         4.34
+  
+
+  Analysis begun on:  Sat Dec  5 14:45:08 2026
+  Analysis ended on:  Sat Dec  5 14:45:09 2026
+  Total elapsed time: 00:00:01

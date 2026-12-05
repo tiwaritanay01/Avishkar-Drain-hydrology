@@ -29,68 +29,68 @@
     "error": null
   },
   "ack_confirmed": true,
-  "last_ack_utc": "1970-01-01T00:01:38.459092+00:00",
+  "last_ack_utc": "2026-12-05T09:17:01.700037+00:00",
   "active_faults": [
     "sensor_disconnected"
   ],
   "timeline": [
     {
-      "wall_utc": "2026-12-03T06:56:59.490507+00:00",
+      "wall_utc": "2026-12-05T09:17:01.683530+00:00",
       "stage": "Command sent",
       "detail": "cmd-0002 [hardware_demo_controller]: gate=35deg, pump=off"
     },
     {
-      "wall_utc": "2026-12-03T06:56:59.490524+00:00",
+      "wall_utc": "2026-12-05T09:17:01.683568+00:00",
       "stage": "Acknowledgement received",
       "detail": "id=cmd-0002, applied=True, gate=35deg, pump=off"
     },
     {
-      "wall_utc": "2026-12-03T06:56:59.496572+00:00",
+      "wall_utc": "2026-12-05T09:17:01.689417+00:00",
       "stage": "Telemetry received",
       "detail": "seq=3, wl=165.0cm, rf=110.0mm/h, status=healthy"
     },
     {
-      "wall_utc": "2026-12-03T06:56:59.496605+00:00",
+      "wall_utc": "2026-12-05T09:17:01.689435+00:00",
       "stage": "Controller decision",
       "detail": "hardware_demo_controller: Critical level (165.0 cm, 110.0 mm/h): open diversion 85 deg + pump ON"
     },
     {
-      "wall_utc": "2026-12-03T06:56:59.496649+00:00",
+      "wall_utc": "2026-12-05T09:17:01.689467+00:00",
       "stage": "Command sent",
       "detail": "cmd-0003 [hardware_demo_controller]: gate=85deg, pump=on"
     },
     {
-      "wall_utc": "2026-12-03T06:56:59.496674+00:00",
+      "wall_utc": "2026-12-05T09:17:01.689488+00:00",
       "stage": "Acknowledgement received",
       "detail": "id=cmd-0003, applied=True, gate=85deg, pump=on"
     },
     {
-      "wall_utc": "2026-12-03T06:56:59.502226+00:00",
+      "wall_utc": "2026-12-05T09:17:01.694724+00:00",
       "stage": "Telemetry received",
       "detail": "seq=4, wl=-1.0cm, rf=50.0mm/h, status=disconnected"
     },
     {
-      "wall_utc": "2026-12-03T06:56:59.502244+00:00",
+      "wall_utc": "2026-12-05T09:17:01.694737+00:00",
       "stage": "Controller decision",
       "detail": "safe_fallback: SAFE_FALLBACK: sensor_status=disconnected, wl=-1.0 cm"
     },
     {
-      "wall_utc": "2026-12-03T06:56:59.502275+00:00",
+      "wall_utc": "2026-12-05T09:17:01.694765+00:00",
       "stage": "Command sent",
       "detail": "cmd-0004 [safe_fallback]: gate=0deg, pump=off"
     },
     {
-      "wall_utc": "2026-12-03T06:56:59.502305+00:00",
+      "wall_utc": "2026-12-05T09:17:01.694783+00:00",
       "stage": "Acknowledgement received",
       "detail": "id=cmd-0004, applied=True, gate=0deg, pump=off"
     },
     {
-      "wall_utc": "2026-12-03T06:56:59.507373+00:00",
+      "wall_utc": "2026-12-05T09:17:01.700019+00:00",
       "stage": "Command sent",
       "detail": "cmd-0001 [mpc_swmm]: gate=31deg, pump=on"
     },
     {
-      "wall_utc": "2026-12-03T06:56:59.507401+00:00",
+      "wall_utc": "2026-12-05T09:17:01.700039+00:00",
       "stage": "Acknowledgement received",
       "detail": "id=cmd-0001, applied=True, gate=31deg, pump=on"
     }

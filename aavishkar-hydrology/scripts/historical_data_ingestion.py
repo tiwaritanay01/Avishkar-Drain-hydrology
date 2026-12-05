@@ -3,11 +3,19 @@ import hashlib
 import json
 import math
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from zoneinfo import ZoneInfo
 
 IST = ZoneInfo("Asia/Kolkata")
+VALID_CLASSIFICATIONS = {
+    "OBSERVED_OFFICIAL",
+    "OBSERVED_SECONDARY",
+    "REPORTED_DAILY_TOTAL",
+    "SYNTHETIC_DISAGGREGATION",
+    "SYNTHETIC_TIDE",
+    "UNKNOWN",
+}
 
 
 class IngestionError(ValueError):
@@ -20,10 +28,37 @@ def sha256_file(path: str) -> str:
 
 
 def parse_ist_datetime(ts_str: str) -> datetime:
-    dt = datetime.fromisoformat(ts_str.strip())
+    s = ts_str.strip()
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    dt = datetime.fromisoformat(s)
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=IST)
     return dt.astimezone(IST)
+
+
+def cumulative_to_interval(records: List[Tuple[str, Optional[float]]]) -> List[Tuple[str, Optional[float]]]:
+    """Convert monotonically increasing cumulative rainfall (mm) into interval rainfall (mm)."""
+    if not records:
+        raise IngestionError("Empty cumulative series.")
+    out: List[Tuple[str, Optional[float]]] = []
+    prev_val: Optional[float] = None
+    for ts, val in records:
+        if val is None or (isinstance(val, float) and not math.isfinite(val)):
+            out.append((ts, None))
+            continue
+        vf = float(val)
+        if vf < 0.0:
+            raise IngestionError(f"Negative cumulative rainfall {vf} at {ts}.")
+        if prev_val is None:
+            out.append((ts, 0.0))
+        else:
+            diff = vf - prev_val
+            if diff < -1e-6:
+                raise IngestionError(f"Cumulative rainfall decreased ({prev_val} -> {vf}) at {ts}.")
+            out.append((ts, round(max(0.0, diff), 4)))
+        prev_val = vf
+    return out
 
 
 def convert_rainfall_to_mm_hr(value: float, unit: str, interval_min: int) -> float:
@@ -58,7 +93,6 @@ def validate_and_process_records(
     seen_ts = set()
     duplicates = []
     missing_values = []
-    invalid_values = []
     clean: List[Dict[str, Any]] = []
 
     for ts_str, raw_val in raw_records:
@@ -76,13 +110,11 @@ def validate_and_process_records(
 
         val_f = float(raw_val)
         if val_f < 0.0 or val_f > 400.0:
-            invalid_values.append({"timestamp_ist": iso, "raw_val": val_f})
             raise IngestionError(f"Physically invalid rainfall value {val_f} at {iso}.")
 
         intensity = convert_rainfall_to_mm_hr(val_f, unit, expected_interval_min)
         clean.append({"timestamp_ist": iso, "intensity_mm_hr": round(intensity, 3)})
 
-    # Check ordering and missing intervals
     clean.sort(key=lambda r: r["timestamp_ist"])
     missing_intervals = []
     expected_delta = timedelta(minutes=expected_interval_min)
@@ -97,6 +129,7 @@ def validate_and_process_records(
             })
 
     valid_vals = [r["intensity_mm_hr"] for r in clean if r["intensity_mm_hr"] is not None]
+    missing_pct = round((len(missing_values) / max(1, len(clean))) * 100.0, 2)
     quality_report = {
         "observation_type": observation_type,
         "source_meta": source_meta,
@@ -104,6 +137,7 @@ def validate_and_process_records(
         "valid_count": len(valid_vals),
         "duplicate_count": len(duplicates),
         "missing_value_count": len(missing_values),
+        "missing_pct": missing_pct,
         "missing_interval_count": len(missing_intervals),
         "missing_intervals": missing_intervals,
         "total_depth_mm": round(sum(v * (expected_interval_min / 60.0) for v in valid_vals), 2),
@@ -113,12 +147,52 @@ def validate_and_process_records(
     return clean, quality_report
 
 
-def ingest_open_meteo_json(raw_path: str, event_id: str, observation_type: str = "gridded_reanalysis") -> Tuple[str, str]:
+def generate_synthetic_disaggregation_15min(
+    total_mm: float,
+    duration_hr: int = 6,
+    shape: str = "center_peak",
+    start_ist: str = "2024-07-08T01:00:00+05:30",
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """
+    Generate a clearly labeled SYNTHETIC_DISAGGREGATION 15-min hyetograph constrained
+    by an observed multi-hour total (NEVER labeled as observed rainfall).
+    """
+    if total_mm <= 0 or duration_hr <= 0:
+        raise IngestionError("total_mm and duration_hr must be positive.")
+    n = duration_hr * 4  # 15-min steps
+    if shape == "early_peak":
+        raw_w = [max(0.1, n - i) for i in range(n)]
+    elif shape == "center_peak":
+        mid = (n - 1) / 2.0
+        raw_w = [max(0.1, (mid + 1.0) - abs(i - mid)) for i in range(n)]
+    elif shape == "late_peak":
+        raw_w = [max(0.1, i + 1) for i in range(n)]
+    else:
+        raise IngestionError(f"Unknown disaggregation shape: {shape}")
+
+    w_sum = sum(raw_w)
+    depths_mm = [total_mm * (w / w_sum) for w in raw_w]
+    t0 = parse_ist_datetime(start_ist)
+    records = [
+        {"timestamp_ist": (t0 + timedelta(minutes=15 * i)).isoformat(), "intensity_mm_hr": round(d * 4.0, 3)}
+        for i, d in enumerate(depths_mm)
+    ]
+    meta = {
+        "classification": "SYNTHETIC_DISAGGREGATION",
+        "shape": shape,
+        "constrained_total_mm": total_mm,
+        "duration_hr": duration_hr,
+        "interval_min": 15,
+        "peak_intensity_mm_hr": round(max(r["intensity_mm_hr"] for r in records), 2),
+        "is_observed": False,
+    }
+    return records, meta
+
+
+def ingest_open_meteo_json(raw_path: str, event_id: str, observation_type: str = "OBSERVED_SECONDARY") -> Tuple[str, str]:
     with open(raw_path, "r") as f:
         d = json.load(f)
-    times = d["hourly"]["time"]
-    precip = d["hourly"]["precipitation"]
-    records = list(zip(times, precip))
+    records = list(zip(d["hourly"]["time"], d["hourly"]["precipitation"]))
     meta = {
         "raw_file": raw_path,
         "raw_sha256": sha256_file(raw_path),
@@ -148,7 +222,8 @@ def ingest_csv_rainfall(
     val_col: str = "rain_mm",
     unit: str = "mm",
     interval_min: int = 15,
-    observation_type: str = "measured_station",
+    is_cumulative: bool = False,
+    observation_type: str = "OBSERVED_OFFICIAL",
 ) -> Tuple[str, str]:
     records: List[Tuple[str, Optional[float]]] = []
     with open(csv_path, "r", newline="") as f:
@@ -157,7 +232,9 @@ def ingest_csv_rainfall(
             raw_s = row[val_col].strip()
             val = None if raw_s == "" or raw_s.lower() in ("na", "nan", "null") else float(raw_s)
             records.append((row[ts_col], val))
-    meta = {"raw_file": csv_path, "raw_sha256": sha256_file(csv_path), "unit_input": unit, "interval_min": interval_min}
+    if is_cumulative:
+        records = cumulative_to_interval(records)
+    meta = {"raw_file": csv_path, "raw_sha256": sha256_file(csv_path), "unit_input": unit, "interval_min": interval_min, "is_cumulative": is_cumulative}
     clean, qreport = validate_and_process_records(
         records, unit=unit, expected_interval_min=interval_min,
         observation_type=observation_type, source_meta=meta
@@ -173,28 +250,15 @@ def ingest_csv_rainfall(
     return proc_path, meta_path
 
 
-def ingest_netcdf_rainfall(nc_path: str, event_id: str) -> Tuple[str, str]:
-    """Ingest IMD 0.25-deg daily NetCDF (explicitly rejects sub-daily disaggregation)."""
-    try:
-        import netCDF4  # noqa: F401
-    except ImportError as exc:
-        raise IngestionError(
-            "netCDF4 package not installed; cannot read .nc directly. "
-            "Note: IMD 0.25-deg NetCDF is daily (24h) resolution and cannot be disaggregated to 15-min SWMM input."
-        ) from exc
-    raise IngestionError("IMD daily NetCDF requires explicit daily-only handling (cannot generate 15-min intensities).")
-
-
 def main():
     with open("data/historical/events_catalog.json") as f:
         catalog = json.load(f)
     for ev in catalog["events"]:
-        proc_p, meta_p = ingest_open_meteo_json(ev["raw_file"], ev["event_id"], ev["observation_type"])
+        obs_cls = "OBSERVED_SECONDARY"
+        proc_p, meta_p = ingest_open_meteo_json(ev["raw_file"], ev["event_id"], obs_cls)
         with open(meta_p) as f:
             q = json.load(f)
-        print(f"[{ev['event_id']}] records={q['record_count']}, total={q['total_depth_mm']} mm, "
-              f"peak={q['peak_intensity_mm_hr']} mm/h, missing_vals={q['missing_value_count']}, "
-              f"missing_intervals={q['missing_interval_count']}")
+        print(f"[{ev['event_id']}] cls={q['observation_type']}, total={q['total_depth_mm']} mm, peak={q['peak_intensity_mm_hr']} mm/h, missing={q['missing_pct']}%")
 
 
 if __name__ == "__main__":

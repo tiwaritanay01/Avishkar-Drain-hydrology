@@ -1,9 +1,15 @@
 import argparse
 import json
 import os
+import sys
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Protocol
+
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+
 from scripts.hardware_controller_adapter import HardwareControllerAdapter
 from scripts.hardware_protocol import (
     ActuatorCommand,
@@ -50,6 +56,7 @@ class HardwareGateway:
         self.last_command: Optional[ActuatorCommand] = None
         self.last_ack: Optional[CommandAck] = None
         self.last_ack_wall_time: Optional[float] = None
+        self.last_ack_epoch_time: Optional[float] = None
         self.ack_confirmed = False
         self.pending_cmd_sent_time: Optional[float] = None
         self.active_faults: List[str] = []
@@ -86,8 +93,8 @@ class HardwareGateway:
             "acknowledged_state": vars(self.last_ack) if self.last_ack else None,
             "ack_confirmed": self.ack_confirmed,
             "last_ack_utc": (
-                datetime.fromtimestamp(self.last_ack_wall_time, timezone.utc).isoformat()
-                if self.last_ack_wall_time else None
+                datetime.fromtimestamp(self.last_ack_epoch_time, timezone.utc).isoformat()
+                if self.last_ack_epoch_time else None
             ),
             "active_faults": list(self.active_faults),
             "timeline": self.timeline[-12:],
@@ -128,6 +135,7 @@ class HardwareGateway:
                 if self.last_command and ack.command_id == self.last_command.command_id:
                     self.last_ack = ack
                     self.last_ack_wall_time = t_now
+                    self.last_ack_epoch_time = time.time()
                     self.ack_confirmed = ack.applied
                     self.active_faults = [f for f in self.active_faults if f != "ack_timeout"]
                     if not ack.applied:

@@ -1,0 +1,11 @@
+condition,scenario_id,variant,strategy,tag,street_flood_j1_j8_m3,det_overflow_m3,total_flood_m3,peak_outfall_cms,det_max_vol_m3,det_final_vol_m3,flood_duration_min,switches_total,switches_orif1,switches_orif2,switches_outlet,adj_1min_oscillations,threshold_zone_switches,post_90_max_det_vol_m3,rpt_j1_j8_m3,rpt_det_overflow_m3,rpt_total_flood_m3,rpt_det_max_m3,rpt_peak_outfall_cms,rpt_continuity_err_pct
+baseline_nominal_sensors,SYNTH_198MM_center_peak,gravity,mpc,baseline_nominal_sensors,48119.55,0.0,48119.55,5.1816,2485.03,2000.3,256.0,89,13,68,10,45,59,2485.03,0.0,0.0,0.0,0.0,0.0,-0.084
+delayed_sensors_5min,SYNTH_198MM_center_peak,gravity,mpc,delayed_sensors_5min,48026.71,524.75,48551.45,5.1776,2640.0,1998.7,265.0,34,17,17,2,5,7,2640.0,0.0,0.0,0.0,0.0,0.0,-0.085
+frozen_sensors_120m,SYNTH_198MM_center_peak,gravity,mpc,frozen_sensors_120m,38500.78,24710.91,63211.68,4.6219,2640.0,1758.41,445.0,21,6,12,4,14,1,0.0,0.0,0.0,0.0,0.0,0.0,-0.014
+pump_unavailable_flag,SYNTH_198MM_center_peak,gravity,mpc,pump_unavailable_flag,48119.55,0.0,48119.55,5.1816,2485.03,2000.3,256.0,89,13,68,10,45,59,2485.03,0.0,0.0,0.0,0.0,0.0,-0.084
+baseline_nominal_sensors,SYNTH_198MM_center_peak,pumped,mpc,baseline_nominal_sensors,47268.28,0.0,47268.28,5.2097,3345.22,832.07,256.0,116,12,109,2,60,85,3345.22,0.0,0.0,0.0,0.0,0.0,-0.072
+delayed_sensors_5min,SYNTH_198MM_center_peak,pumped,mpc,delayed_sensors_5min,47097.74,904.16,48001.9,5.1927,3600.0,820.67,273.0,34,10,24,2,2,11,3600.0,0.0,0.0,0.0,0.0,0.0,-0.106
+frozen_sensors_120m,SYNTH_198MM_center_peak,pumped,mpc,frozen_sensors_120m,38774.86,21292.73,60067.6,4.7273,3600.0,414.92,439.0,12,4,9,1,8,1,0.0,0.0,0.0,0.0,0.0,0.0,-0.024
+pump_unavailable_flag,SYNTH_198MM_center_peak,pumped,mpc,pump_unavailable_flag,47276.05,0.0,47276.05,5.2097,3345.59,831.74,258.0,117,11,109,1,58,87,3345.59,0.0,0.0,0.0,0.0,0.0,-0.073
+rapid_rise_rainfall,SYNTH_198MM_early_peak,gravity,mpc,rapid_rise_rainfall,42125.48,0.0,42125.48,4.8221,2484.84,1709.84,236.0,70,9,62,2,30,54,2484.84,0.0,0.0,0.0,0.0,0.0,-0.086
+high_tide_315m,SYNTH_198MM_center_peak_tide315,gravity,mpc,high_tide_315m,48182.9,0.0,48182.9,5.1815,2484.9,2003.7,259.0,85,14,68,8,44,57,2484.9,0.0,0.0,0.0,0.0,0.0,-0.077

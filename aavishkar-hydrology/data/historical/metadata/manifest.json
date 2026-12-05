@@ -1,0 +1,76 @@
+{
+  "generated_utc": "2026-12-05T07:50:00Z",
+  "target_event": "2024-07-08 Mumbai Extreme Rainfall & Sion-Chunabhatti Waterlogging",
+  "datasets": [
+    {
+      "dataset_id": "MUM_2024_07_08_ERA5",
+      "classification": "OBSERVED_SECONDARY",
+      "source_organisation": "Open-Meteo / Copernicus ERA5-Land",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=19.0452&longitude=72.8675&start_date=2024-07-07&end_date=2024-07-09",
+      "station_or_grid": "ERA5-Land ~9km grid cell (19.0452N, 72.8675E)",
+      "timezone": "Asia/Kolkata",
+      "sampling_interval_min": 60,
+      "units": "mm/h",
+      "total_rainfall_mm": 118.1,
+      "missing_pct": 0.0,
+      "raw_file": "data/historical/raw/MUM_2024_07_08_era5.json"
+    },
+    {
+      "dataset_id": "BMC_PRATIKSHANAGAR_2024_07_08_6H",
+      "classification": "REPORTED_DAILY_TOTAL",
+      "source_organisation": "BMC / Media Corroboration (Scroll / Indian Express)",
+      "url": "https://indianexpress.com/article/cities/mumbai/mumbai-heaviest-rain-in-24-hours-in-5-years-train-bus-services-hit-schools-closed-9439703/",
+      "station_or_grid": "Pratikshanagar Municipal School (Sion)",
+      "timezone": "Asia/Kolkata",
+      "sampling_interval_min": 360,
+      "units": "mm",
+      "total_rainfall_mm": 220.2,
+      "window_ist": "2024-07-08T01:00:00+05:30 to 2024-07-08T07:00:00+05:30",
+      "missing_pct": null,
+      "note": "6-hour cumulative total reported; 15-min CSV not publicly downloadable"
+    },
+    {
+      "dataset_id": "BMC_RAWALI_CAMP_2024_07_08_6H",
+      "classification": "REPORTED_DAILY_TOTAL",
+      "source_organisation": "BMC / Media Corroboration",
+      "url": "https://indianexpress.com/article/cities/mumbai/mumbai-heaviest-rain-in-24-hours-in-5-years-train-bus-services-hit-schools-closed-9439703/",
+      "station_or_grid": "Rawali Camp (Sion-Koliwada)",
+      "timezone": "Asia/Kolkata",
+      "sampling_interval_min": 360,
+      "units": "mm",
+      "total_rainfall_mm": 176.3,
+      "window_ist": "2024-07-08T01:00:00+05:30 to 2024-07-08T07:00:00+05:30",
+      "missing_pct": null
+    },
+    {
+      "dataset_id": "IMD_SANTACRUZ_2024_07_08_24H",
+      "classification": "REPORTED_DAILY_TOTAL",
+      "source_organisation": "India Meteorological Department (IMD)",
+      "url": "https://mausam.imd.gov.in/mumbai/rainfall_info.php",
+      "station_or_grid": "Mumbai-Santacruz Observatory",
+      "timezone": "Asia/Kolkata",
+      "sampling_interval_min": 1440,
+      "units": "mm",
+      "total_rainfall_mm": 268.0,
+      "window_ist": "24h ending 2024-07-08T08:30:00+05:30 (>170 mm in 02:30-05:30 IST)",
+      "missing_pct": null
+    },
+    {
+      "dataset_id": "SYNTH_DISAGG_198MM_6H",
+      "classification": "SYNTHETIC_DISAGGREGATION",
+      "source_organisation": "Model Sensitivity Experiment (NOT observed 15-min data)",
+      "station_or_grid": "Mean of Pratikshanagar (220.2 mm) & Rawali Camp (176.3 mm) = 198.25 mm",
+      "timezone": "Asia/Kolkata",
+      "sampling_interval_min": 15,
+      "units": "mm/h",
+      "total_rainfall_mm": 198.25,
+      "shapes": ["early_peak", "center_peak", "late_peak"]
+    },
+    {
+      "dataset_id": "TIDE_FIXED_255_AND_315",
+      "classification": "SYNTHETIC_TIDE",
+      "source_organisation": "SWMM Reference & Sensitivity (no verified 8 July 2024 Mahim Creek gauge)",
+      "units": "m (SWMM local datum, unresolved vs MSL/CD)"
+    }
+  ]
+}

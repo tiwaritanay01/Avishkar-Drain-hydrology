@@ -1,0 +1,141 @@
+{
+  "url": "rfc2217://localhost:4000",
+  "phases": {
+    "phase2_live_telemetry": {
+      "status": "PASSED",
+      "sequence": 69,
+      "payload": {
+        "type": "telemetry",
+        "device_id": "sion-node-01",
+        "sequence": 69,
+        "timestamp_ms": 69104,
+        "water_level_cm": 0,
+        "rainfall_mm_h": 0,
+        "sensor_status": "healthy",
+        "gate_position": 0,
+        "pump_status": "off"
+      }
+    },
+    "phase3_bidirectional_actuator": {
+      "status": "PASSED",
+      "ack": {
+        "type": "command_ack",
+        "command_id": "cmd-live-0065",
+        "applied": true,
+        "actual_gate_position": 65,
+        "pump_status": "on"
+      },
+      "telemetry_after": {
+        "type": "telemetry",
+        "device_id": "sion-node-01",
+        "sequence": 70,
+        "timestamp_ms": 70104,
+        "water_level_cm": 0,
+        "rainfall_mm_h": 0,
+        "sensor_status": "healthy",
+        "gate_position": 65,
+        "pump_status": "on"
+      },
+      "latency_ms": 558.42
+    },
+    "phase4_live_faults": {
+      "invalid_command_120": {
+        "type": "command_ack",
+        "command_id": "cmd-bad-120",
+        "applied": false,
+        "actual_gate_position": 65,
+        "pump_status": "on",
+        "error": "gate_out_of_bounds"
+      },
+      "duplicate_command": {
+        "type": "command_ack",
+        "command_id": "cmd-live-0065",
+        "applied": false,
+        "actual_gate_position": 65,
+        "pump_status": "on",
+        "error": "duplicate_command"
+      },
+      "sensor_frozen": {
+        "telemetry": {
+          "type": "telemetry",
+          "device_id": "sion-node-01",
+          "sequence": 71,
+          "timestamp_ms": 71104,
+          "water_level_cm": 0,
+          "rainfall_mm_h": 0,
+          "sensor_status": "frozen",
+          "gate_position": 65,
+          "pump_status": "on"
+        },
+        "adapter_source": "safe_fallback"
+      },
+      "sensor_disconnected": {
+        "telemetry": {
+          "type": "telemetry",
+          "device_id": "sion-node-01",
+          "sequence": 72,
+          "timestamp_ms": 72104,
+          "water_level_cm": -1,
+          "rainfall_mm_h": 0,
+          "sensor_status": "disconnected",
+          "gate_position": 65,
+          "pump_status": "on"
+        },
+        "adapter_source": "safe_fallback"
+      },
+      "missing_ack_timeout": {
+        "ack_confirmed": false,
+        "active_faults": [
+          "ack_timeout"
+        ]
+      }
+    },
+    "phase5_five_cycles": [
+      {
+        "cycle": 1,
+        "sequence": 74,
+        "command_id": "cmd-0003",
+        "latency_ms": 553.54,
+        "applied": true,
+        "actual_gate_position": 0,
+        "pump_status": "off"
+      },
+      {
+        "cycle": 2,
+        "sequence": 75,
+        "command_id": "cmd-0004",
+        "latency_ms": 617.25,
+        "applied": true,
+        "actual_gate_position": 0,
+        "pump_status": "off"
+      },
+      {
+        "cycle": 3,
+        "sequence": 76,
+        "command_id": "cmd-0005",
+        "latency_ms": 571.93,
+        "applied": true,
+        "actual_gate_position": 0,
+        "pump_status": "off"
+      },
+      {
+        "cycle": 4,
+        "sequence": 77,
+        "command_id": "cmd-0006",
+        "latency_ms": 515.25,
+        "applied": true,
+        "actual_gate_position": 0,
+        "pump_status": "off"
+      },
+      {
+        "cycle": 5,
+        "sequence": 78,
+        "command_id": "cmd-0007",
+        "latency_ms": 537.77,
+        "applied": true,
+        "actual_gate_position": 0,
+        "pump_status": "off"
+      }
+    ]
+  }
+}

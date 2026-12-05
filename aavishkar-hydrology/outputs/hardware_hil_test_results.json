@@ -11,7 +11,7 @@
     "transport_type": "mock_esp32_transport",
     "used_real_wokwi": false,
     "status": "PASSED",
-    "actual_gate": 26
+    "actual_gate": 35
   },
   {
     "test_name": "Scenario C: Critical Flood",
@@ -32,34 +32,6 @@
     "transport_type": "mock_esp32_transport",
     "used_real_wokwi": false,
     "status": "PASSED",
-    "actual_gate": 63
-  },
-  {
-    "test_name": "Phase 2: Live Wokwi Telemetry (rfc2217://localhost:4000)",
-    "transport_type": "live_wokwi_rfc2217",
-    "used_real_wokwi": true,
-    "status": "BLOCKED",
-    "reason": "Wokwi.wokwi-vscode / wokwi-cli not installed; localhost:4000 TcpTestSucceeded=False"
-  },
-  {
-    "test_name": "Phase 3: Live Wokwi Bidirectional Actuator (65 deg, pump ON, warning LED)",
-    "transport_type": "live_wokwi_rfc2217",
-    "used_real_wokwi": true,
-    "status": "BLOCKED",
-    "reason": "Wokwi simulator not running on localhost:4000"
-  },
-  {
-    "test_name": "Phase 4: Live Wokwi Fault Verification",
-    "transport_type": "live_wokwi_rfc2217",
-    "used_real_wokwi": true,
-    "status": "BLOCKED",
-    "reason": "Wokwi simulator not running on localhost:4000"
-  },
-  {
-    "test_name": "Phase 5: Live Wokwi 5-Cycle Reproducibility & Latency",
-    "transport_type": "live_wokwi_rfc2217",
-    "used_real_wokwi": true,
-    "status": "BLOCKED",
-    "reason": "Wokwi simulator not running on localhost:4000"
+    "actual_gate": 31
   }
 ]

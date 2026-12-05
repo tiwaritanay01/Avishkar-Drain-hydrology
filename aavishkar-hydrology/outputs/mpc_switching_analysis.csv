@@ -1,0 +1,13 @@
+config,min_dwell_min,scenario_id,variant,strategy,tag,street_flood_j1_j8_m3,det_overflow_m3,total_flood_m3,peak_outfall_cms,det_max_vol_m3,det_final_vol_m3,flood_duration_min,switches_total,switches_orif1,switches_orif2,switches_outlet,adj_1min_oscillations,threshold_zone_switches,post_90_max_det_vol_m3,rpt_j1_j8_m3,rpt_det_overflow_m3,rpt_total_flood_m3,rpt_det_max_m3,rpt_peak_outfall_cms,rpt_continuity_err_pct
+original_mpc,0,SYNTH_198MM_center_peak,gravity,mpc,orig_mpc,37265.57,22917.61,60183.18,4.8302,2640.0,1576.37,408.0,24,7,12,6,10,0,0.0,0.0,0.0,0.0,0.0,0.0,-0.002
+corrected_dwell_0m,0,SYNTH_198MM_center_peak,gravity,mpc,corr_dwell0,48119.55,0.0,48119.55,5.1816,2485.03,2000.3,256.0,89,13,68,10,45,59,2485.03,0.0,0.0,0.0,0.0,0.0,-0.084
+corrected_dwell_3m,3,SYNTH_198MM_center_peak,gravity,mpc,corr_dwell3,48110.16,0.0,48110.16,5.1816,2479.68,1994.49,258.0,77,12,60,6,26,55,2479.68,0.0,0.0,0.0,0.0,0.0,-0.075
+corrected_dwell_5m,5,SYNTH_198MM_center_peak,gravity,mpc,corr_dwell5,48137.48,0.0,48137.48,5.1773,2472.28,1986.77,257.0,69,12,55,4,23,52,2472.28,0.0,0.0,0.0,0.0,0.0,0.015
+original_mpc,0,SYNTH_198MM_center_peak,pumped,mpc,orig_mpc,37513.43,19745.83,57259.26,4.8795,3600.0,179.01,403.0,26,6,20,2,9,0,0.0,0.0,0.0,0.0,0.0,0.0,-0.02
+corrected_dwell_0m,0,SYNTH_198MM_center_peak,pumped,mpc,corr_dwell0,47268.28,0.0,47268.28,5.2097,3345.22,832.07,256.0,116,12,109,2,60,85,3345.22,0.0,0.0,0.0,0.0,0.0,-0.072
+corrected_dwell_3m,3,SYNTH_198MM_center_peak,pumped,mpc,corr_dwell3,47290.75,0.0,47290.75,5.211,3330.64,830.95,257.0,110,13,100,2,43,90,3330.64,0.0,0.0,0.0,0.0,0.0,-0.083
+corrected_dwell_5m,5,SYNTH_198MM_center_peak,pumped,mpc,corr_dwell5,47254.53,0.0,47254.53,5.2084,3319.46,831.01,258.0,96,11,87,2,35,86,3319.46,0.0,0.0,0.0,0.0,0.0,-0.078
+original_mpc,0,nominal,gravity,mpc,orig_mpc,1799.56,0.0,1799.56,2.2822,1844.51,157.55,37.0,9,2,5,4,1,0,0.0,0.0,0.0,0.0,0.0,0.0,-0.08
+corrected_dwell_0m,0,nominal,gravity,mpc,corr_dwell0,1810.19,0.0,1810.19,2.2836,1844.58,157.58,37.0,13,6,5,4,3,2,0.0,0.0,0.0,0.0,0.0,0.0,-0.055
+corrected_dwell_3m,3,nominal,gravity,mpc,corr_dwell3,1839.41,0.0,1839.41,2.2854,1848.97,158.04,37.0,10,4,4,4,0,1,0.0,0.0,0.0,0.0,0.0,0.0,-0.084
+corrected_dwell_5m,5,nominal,gravity,mpc,corr_dwell5,1907.58,0.0,1907.58,2.285,1832.63,156.68,35.0,9,4,3,3,0,1,0.0,0.0,0.0,0.0,0.0,0.0,-0.073

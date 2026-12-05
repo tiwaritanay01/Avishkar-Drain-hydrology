@@ -1,0 +1,50 @@
+{
+  "era5_raw_audit": {
+    "latitude": 19.015816,
+    "longitude": 72.86982,
+    "timezone": "Asia/Kolkata",
+    "hourly_unit": "mm",
+    "record_count": 72,
+    "start_ist": "2024-07-07T00:00",
+    "end_ist": "2024-07-09T23:00",
+    "raw_total_mm": 118.1,
+    "swmm_total_mm": 118.1,
+    "peak_mm_hr": 14.7,
+    "peak_time_ist": "2024-07-09T12:00"
+  },
+  "synthetic_198mm_audit": {
+    "pratikshanagar_6h_mm": 220.2,
+    "rawali_camp_6h_mm": 176.3,
+    "mean_mm": 198.25,
+    "shapes": {
+      "early_peak": {
+        "total_mm": 198.25,
+        "swmm_total_mm": 198.25,
+        "non_negative": true,
+        "steps": 24,
+        "peak_mm_hr": 63.44,
+        "classification": "SYNTHETIC_DISAGGREGATION"
+      },
+      "center_peak": {
+        "total_mm": 198.25,
+        "swmm_total_mm": 198.25,
+        "non_negative": true,
+        "steps": 24,
+        "peak_mm_hr": 61.0,
+        "classification": "SYNTHETIC_DISAGGREGATION"
+      },
+      "late_peak": {
+        "total_mm": 198.25,
+        "swmm_total_mm": 198.25,
+        "non_negative": true,
+        "steps": 24,
+        "peak_mm_hr": 63.44,
+        "classification": "SYNTHETIC_DISAGGREGATION"
+      }
+    }
+  },
+  "tide_315_label_check": {
+    "manifest_classification": "SYNTHETIC_TIDE",
+    "note": "historical_validation_metrics.csv stores rainfall classification; tide is explicitly documented as SYNTHETIC_TIDE in manifest.json and app.py."
+  }
+}

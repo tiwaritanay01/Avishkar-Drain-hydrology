@@ -226,31 +226,38 @@ with col_r:
     st.markdown("\n".join(lines))
 
 st.divider()
-st.subheader("Historical Rainfall Replay & Observation Coverage (Partial / Uncalibrated)")
-if os.path.exists("outputs/historical_validation_metrics.json") and os.path.exists("data/historical/events_catalog.json"):
+st.subheader("8 July 2024 Historical Event Replay & Counterfactual Comparison")
+if os.path.exists("outputs/historical_validation_metrics.json"):
     with open("outputs/historical_validation_metrics.json") as f:
         hist_rows = json.load(f)
-    with open("data/historical/events_catalog.json") as f:
-        hist_cat = {e["event_id"]: e for e in json.load(f)["events"]}
-
-    sel_hist = st.selectbox("Select Historical Event Replay (ERA5-Land 1h Gridded Reanalysis)", list(hist_cat.keys()))
-    ev_meta = hist_cat[sel_hist]
-    st.caption(
-        f"**Source:** {ev_meta['source_organisation']} | **Resolution:** {ev_meta['data_resolution']} | "
-        f"**Type:** `{ev_meta['observation_type']}` | **Missing:** {', '.join(ev_meta['known_missing_data'])}"
-    )
-    ev_rows = [r for r in hist_rows if r["event_id"] == sel_hist]
+    tracks = sorted(list({r["track_id"] for r in hist_rows}))
+    sel_track = st.selectbox("Select 8 July 2024 Forcing Track", tracks)
+    t_rows = [r for r in hist_rows if r["track_id"] == sel_track]
+    cls_lbl = t_rows[0]["classification"] if t_rows else "UNKNOWN"
+    if cls_lbl == "SYNTHETIC_DISAGGREGATION":
+        st.warning(
+            f"Track `{sel_track}` uses `{cls_lbl}` (198.25 mm/6h BMC Pratikshanagar–Rawali Camp mean distributed into 15-min shapes) "
+            "— NOT observed 15-min rainfall. Outfall stage={t_rows[0]['outfall_stage_m']} m (SYNTHETIC_TIDE)."
+        )
+    else:
+        st.info(
+            f"Track `{sel_track}` uses `{cls_lbl}` (ERA5-Land ~9 km 1h gridded reanalysis, 118.1 mm/72h, 0% missing). "
+            "Official 15-min IMD/BMC AWS CSVs and local Mahim Creek tide gauge are unavailable."
+        )
     h_lines = [
-        "| Strategy | Split Role | Observed Grid Rain (mm) | Simulated Flood Vol (m³) | Simulated Peak Outfall (m³/s) | Routing Err (%) |",
-        "| :--- | :--- | :---: | :---: | :---: | :---: |",
+        "| Configuration | Strategy | Outfall (m) | Sim Flood Vol (m³) | Reduction (%) | Sim Peak Outfall (m³/s) | Continuity Err (%) |",
+        "| :--- | :--- | :---: | :---: | :---: | :---: | :---: |",
     ]
-    for hr in ev_rows:
+    for hr in t_rows:
         h_lines.append(
-            f"| **{hr['strategy']}** | {hr['split_role']} | {hr['observed_total_rain_mm']} | "
-            f"{hr['total_flood_vol_m3']:,.2f} | {hr['peak_outfall_cms']:.4f} | {hr['routing_continuity_err_pct']}% |"
+            f"| **{hr['configuration']}** | {hr['strategy']} | {hr['outfall_stage_m']} | "
+            f"{hr['total_flood_vol_m3']:,.2f} | {hr['reduction_percent']:+.2f}% | {hr['peak_outfall_cms']:.4f} | {hr['routing_continuity_err_pct']}% |"
         )
     st.markdown("\n".join(h_lines))
-    st.caption("Note: Simulated flood volumes are SWMM outputs under uncalibrated hypothetical geometry — not observed street flood volumes.")
+    st.caption(
+        "External corroboration (8 July 2024): IMD Santacruz 268 mm/24h, BMC Pratikshanagar 220.2 mm/6h, Rawali Camp 176.3 mm/6h; "
+        "Harbour Line suspended at Chunabhatti (09:30–13:15 IST). Simulated flood volumes are NOT observed street flood volumes."
+    )
 
 st.divider()
 st.subheader("Hardware-in-the-Loop Demonstration (Simulated ESP32 / Wokwi RFC2217)")

@@ -1,0 +1,31 @@
+{
+  "command": "wsl -e bash -lc \"cd /mnt/c/dev/avishkar/aavishkar-hydrology && PYTHONPATH=. ~/.venvs/swmm_env/bin/python -m unittest discover -s tests -v\"",
+  "environment": "WSL 2 (~/.venvs/swmm_env/bin/python, pyswmm 2.2.0, swmm-toolkit 0.17.0, EPA SWMM 5.2.4)",
+  "total_tests_run": 59,
+  "passed": 59,
+  "failed": 0,
+  "skipped": 0,
+  "duration_seconds": 0.402,
+  "status": "OK",
+  "new_regression_tests": [
+    {
+      "test_id": "tests.test_mpc_overflow_fix.TestMPCOverflowFix.test_storage_below_at_and_exceeding_capacity",
+      "status": "ok",
+      "verifies": [
+        "unclamped storage below capacity produces zero overflow",
+        "storage at exact capacity produces zero overflow",
+        "incoming diversion exceeding remaining capacity produces explicit det_overflow_vol > 0",
+        "full basin penalizes diversion (orif1=1, orif2=1) strictly higher than closing diversion (orif1=0, orif2=0)",
+        "enable_overflow_fix=False reproduces the baseline defect where diversion is rewarded even when full"
+      ]
+    },
+    {
+      "test_id": "tests.test_mpc_overflow_fix.TestMPCOverflowFix.test_pump_unavailable_and_sensor_dropout",
+      "status": "ok",
+      "verifies": [
+        "pump_available=False forces outlet=0.0",
+        "missing sensor keys / NaN trigger deterministic safe fallback"
+      ]
+    }
+  ]
+}

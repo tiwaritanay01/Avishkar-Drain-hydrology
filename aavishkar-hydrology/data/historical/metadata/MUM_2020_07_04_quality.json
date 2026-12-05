@@ -1,5 +1,5 @@
 {
-  "observation_type": "gridded_reanalysis",
+  "observation_type": "OBSERVED_SECONDARY",
   "source_meta": {
     "raw_file": "data/historical/raw/MUM_2020_07_04_era5.json",
     "raw_sha256": "ebf8e125669c103be2e9ca0ac2d912abf16ad60bd13a25ff37bf2706ff20ffdf",
@@ -11,6 +11,7 @@
   "valid_count": 24,
   "duplicate_count": 0,
   "missing_value_count": 0,
+  "missing_pct": 0.0,
   "missing_interval_count": 0,
   "missing_intervals": [],
   "total_depth_mm": 147.2,
